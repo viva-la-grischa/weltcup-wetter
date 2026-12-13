@@ -37,7 +37,7 @@ export const LIVE_JS = `const al=document.querySelector('.alter');if(al){const z
 
 export function liveHtml(L, server, netz, text) {
   const radar = radarHtml(server, netz);
-  const links = `<h3>Aktuell bei SRF Meteo</h3>${textHtml(text)}<ul class="ll"><li>${ext(B, '<b>Livekarte</b><small>alle Stationen</small>')}</li>${text ? '' : `<li>${ext(B + 'text.html', '<b>Prognosetext</b><small>vom Meteorologen</small>')}</li>`}<li>${ext(B + 'mos.html', '<b>Pistenprognosen</b><small>als Grafik</small>')}</li></ul><h3>Webcams</h3><ul class="ll wc">${KAMERAS.map(([t, h, u]) => `<li>${ext(u, `<b>${t}</b><small>${h} m</small>`)}</li>`).join('')}</ul>`;
+  const links = `<h3>Aktuell bei SRF Meteo</h3>${textHtml(text)}<ul class="ll"><li>${ext(B, '<b>Livekarte</b><small>alle Stationen</small>')}</li><li>${ext(B + 'text.html', '<b>Prognosetext</b><small>vom Meteorologen</small>')}</li><li>${ext(B + 'mos.html', '<b>Pistenprognosen</b><small>als Grafik</small>')}</li></ul><h3>Webcams</h3><ul class="ll wc">${KAMERAS.map(([t, h, u]) => `<li>${ext(u, `<b>${t}</b><small>${h} m</small>`)}</li>`).join('')}</ul>`;
   if (!L) return `<p class="fuss">Zurzeit liegen keine Messwerte vor.</p>${radar}${links}`;
   const neu = PISTE.map(s => L[s[0]].zeit).sort().at(-1), [tag, uhr] = neu.split(' ');
   const z = (t, v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`;

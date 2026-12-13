@@ -33,8 +33,8 @@ nav{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--rahmen)}n
 /* Texte als Kästchen nebeneinander */
 .wort{gap:0;margin-top:36px;border:1px solid var(--rahmen);border-width:1px 0 0 1px}.wort>div{padding:18px 14px 20px;border:1px solid var(--rahmen);border-width:0 1px 1px 0}.wort p{margin-top:8px}
 .sb>.fuss:last-child{margin-bottom:0}footer{border-top:1px solid rgba(255,255,255,.35)}
-@media(max-width:759px){#uebersicht :is(.sk,.sb),#wetterdienste :is(.sk,.sb),#modelle :is(.sk,.sb){padding-inline:8px}.gi>div:first-child h3{margin-top:0}.d thead th{white-space:nowrap;font-size:12.5px}#livewetter .sb>.ra .rb{margin-inline:-12px}}
-@media(max-width:345px){.ls dl{grid-template-columns:1fr}.d td,.d th,.d thead th{font-size:11.5px;padding-inline:1px}.d small{font-size:11px}}
+@media(max-width:759px){#uebersicht :is(.sk,.sb),#wetterdienste :is(.sk,.sb),#modelle :is(.sk,.sb){padding-inline:8px}.gi>div:first-child h3{margin-top:0}#livewetter .sb>.ra .rb{margin-inline:-12px}}
+@media(max-width:345px){.ls dl{grid-template-columns:1fr}}
 @media(min-width:1080px){.ls h3{flex-direction:column;gap:2px}}
 @media(hover:hover){#livewetter .lb:hover,#livewetter .ll a:hover{background:#dfe9f6}.neu-laden:not(:disabled):hover{background:#ffe34d}}
 @media(min-width:760px){.kopf{min-height:540px}.kopf::before{background:linear-gradient(to right,rgba(13,26,52,.72),rgba(13,26,52,.3) 55%,transparent 80%),linear-gradient(to top,rgba(13,26,52,.55),transparent 55%,rgba(13,26,52,.35))}.kopf .tb{object-position:50% 100%}.kopf .lo .pa{display:block}.kopf .ti{grid-template-columns:1fr;gap:16px;padding-block:130px 26px}.kopf .stand{align-items:flex-start;gap:12px}.kopf h1{font-size:44px;max-width:17em}main>section,main>section:first-child{padding-block:36px}main>section>.w{padding-inline:16px}.gi>div:nth-child(-n+2) h3,.tabs.nurh+.tag h3{margin-top:0!important}.sk{padding:52px 32px 40px}.sk .u{font-size:17px;margin-top:12px}.sb{padding:40px 32px 48px}h2{font-size:40px}h3{font-size:19px}.ue .pt th{font-size:20px}.ls h3,.wort h3,.gi h3{font-size:16px}.wort{margin-top:56px}.wort>div{padding:24px 22px 28px}#schneefall .sk,#berechnung .sk{padding-inline:0}}

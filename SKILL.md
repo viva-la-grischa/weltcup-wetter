@@ -48,3 +48,8 @@ Alle Titel der Webseite nutzen Akira Super Bold aus dem CI-Ordner: `server/publi
 
 ## Prognosetext von SRF Meteo
 `werkzeug/srftext.mjs` liest `data/wetter.html` von skiworldcup-stmoritz.metweb.ch bei jeder Aktualisierung: nur der deutsche Teil, mit Name, Zeit und Alter. Ändert SRF den Aufbau, bleibt der letzte Text stehen und es erscheint ein Hinweis. `daten/letzte.json` und `webseite/` enthalten den Text von SRF und werden deshalb nicht ins öffentliche GitHub-Repository übernommen.
+
+Der Text steht in einem Dropdown (`<details class="pt-k">`, anfangs zu). Der Button «Prognosetext» zu SRF bleibt zusätzlich.
+
+## Tabelle der Wetterdienste
+`werkzeug/dienste.mjs`: Links als Knöpfe, Schneebalken mit gleichem Massstab über alle Renntage, heller Teil = Spanne.
