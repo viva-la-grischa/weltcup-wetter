@@ -12,6 +12,10 @@ main>section,main>section:first-child{padding-block:20px;border-top:0}main>secti
 /* Titelbild: Foto mit dunklem Verlauf, damit der weisse Text gut lesbar ist */
 .kopf{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:560px}.kopf::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(13,26,52,.94),rgba(13,26,52,.8) 42%,rgba(13,26,52,.12) 72%,rgba(13,26,52,.42))}.kopf img{height:auto;min-height:0;object-fit:contain}.kopf .tb{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:41% 50%}
 .kopf .lo{display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-block:18px 0}.kopf .lo img{width:76px}.kopf .lo .pa{display:none;width:362px}.kopf .ti{width:100%;padding-block:150px 20px}.kopf p{color:#e3ebf6}
+/* Menü: weiss mit feinen Linien */
+html{scroll-padding-top:50px}#radar{scroll-margin-top:16px}@media(min-width:760px){html{scroll-padding-top:54px}}
+nav{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--rahmen)}nav a{color:var(--leise);font-weight:500}nav a[aria-current]{color:var(--titel);background:light-dark(#f1f4fb,#16284c);font-weight:600}nav a+a::before,nav .w>a:first-of-type::after,nav .w>a:last-of-type::after{background:var(--rahmen)!important}nav .i{height:2px;background:var(--titel)}nav a:focus-visible{outline-color:var(--titel)}
+@media(hover:hover){nav a:hover{color:var(--titel);background:light-dark(#f7f9fd,#12213f)}nav a[aria-current]:hover{background:light-dark(#f1f4fb,#16284c)}}
 /* Weiss mit Rahmen: Übersicht, Modelle, Wetterdienste */
 #uebersicht .sk,#modelle .sk{border:1px solid var(--rahmen);border-bottom:0}#uebersicht .sb,#modelle .sb,#wetterdienste .sb{border:1px solid var(--rahmen)}
 /* Dunkelblau: Livewetter */
