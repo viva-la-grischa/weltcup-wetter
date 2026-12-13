@@ -1,5 +1,6 @@
 // Prognosetext des Meteorologen von SRF Meteo (skiworldcup-stmoritz.metweb.ch/text.html), nur der deutsche Teil
 import { esc } from './teile.mjs';
+import { umweg } from './umweg.mjs';
 const B = 'https://skiworldcup-stmoritz.metweb.ch/';
 const ZEICHEN = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', deg: '°', ndash: '–', szlig: 'ss' };
 const rein = t => t.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&(\w+);/g, (g, n) => ZEICHEN[n] ?? g).replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
@@ -39,7 +40,7 @@ export function textLesen(html) {
 }
 
 export async function textLaden() {
-  const r = await fetch(B + 'data/wetter.html', { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+  const r = await fetch(umweg.adresse(B + 'data/wetter.html'), { signal: AbortSignal.timeout(15000), cache: 'no-store' });
   if (!r.ok) throw new Error('Status ' + r.status);
   return textLesen(await r.text());
 }

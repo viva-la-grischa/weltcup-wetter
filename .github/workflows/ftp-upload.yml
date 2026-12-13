@@ -1,0 +1,86 @@
+# Baut die Wetterseite mit frischen Daten und lädt sie bei jeder Änderung per SFTP (Port 5544) zu Hoststar.
+# Nötige Secrets (Settings > Secrets and variables > Actions):
+#   FTP_SERVER    nur der Servername, z. B. ftp.beispiel.ch
+#   FTP_USER      Benutzername
+#   FTP_PASSWORT  Passwort
+#   FTP_ORDNER    bestehender Zielordner auf dem Server, eigener Ordner nur für die Wetterseite
+# Auf dem Server wird nichts gelöscht, gleichnamige Dateien werden ersetzt.
+name: FTP-Upload
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ftp-upload
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORT }}
+      FTP_ORDNER: ${{ secrets.FTP_ORDNER }}
+      PORT: 5544
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Webseite bauen
+        run: node hoststar/packen.mjs --frisch
+      - name: Hochladen
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ] || [ -z "$FTP_ORDNER" ]; then
+            echo "::warning::Nichts hochgeladen: FTP-Secrets fehlen noch."
+            exit 0
+          fi
+          fehler() { echo "::error::$1"; exit 1; }
+          # Versehentliches ftp://, Pfad, Port und Leerzeichen entfernen
+          HOST=$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#:[0-9]+$##')
+          getent hosts "$HOST" >/dev/null || fehler "Servername in FTP_SERVER nicht gefunden."
+          timeout 20 bash -c "exec 3<>/dev/tcp/$HOST/$PORT" 2>/dev/null || fehler "Server ist über Port $PORT von GitHub aus nicht erreichbar."
+          echo "Server erreichbar."
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq lftp >/dev/null
+
+          # Nur dem hinterlegten Serverschlüssel vertrauen
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          cp .github/known_hosts ~/.ssh/known_hosts
+          # Der Server kennt nur das ältere ssh-rsa, darum ist sein Schlüssel fest hinterlegt
+          printf 'Host *\n  StrictHostKeyChecking yes\n  ConnectTimeout 20\n  ForwardAgent no\n  ForwardX11 no\n  HostKeyAlgorithms ssh-rsa\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          sftp_run() {
+            lftp --env-password -u "$FTP_USER" "sftp://$HOST:$PORT" -e "
+              set cmd:fail-exit true;
+              set sftp:connect-program ssh;
+              set net:max-retries 2;
+              set net:timeout 30;
+              $1
+              bye"
+          }
+          if ! sftp_run "cls -1;" > start.txt 2> meldung.txt; then
+            cat meldung.txt
+            if grep -qiE 'login (failed|incorrect)|permission denied' meldung.txt; then
+              fehler "Anmeldung abgelehnt: FTP_USER und FTP_PASSWORT prüfen."
+            fi
+            fehler "SFTP-Verbindung fehlgeschlagen, Grund siehe Zeile darüber."
+          fi
+          echo "Anmeldung in Ordnung."
+          # Sonderzeichen im Ordnernamen maskieren, Leerzeichen am Rand entfernen
+          ZIEL=$(printf '%q' "$(printf '%s' "$FTP_ORDNER" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')")
+          if ! sftp_run "cd $ZIEL; cls -1;" > ziel.txt; then
+            fehler "Ordner aus FTP_ORDNER nicht gefunden."
+          fi
+          # Nur unsere Seite oder den Platzhalter von Hoststar ersetzen, nie eine andere Webseite
+          if grep -qx 'index.html' ziel.txt; then
+            sftp_run "cd $ZIEL; cat index.html;" > alt.html || fehler "Vorhandene index.html nicht lesbar."
+            if ! grep -qE '<title>Wetterprognose Skiweltcup|Ihr Webhosting wurde installiert' alt.html; then
+              fehler "Im Zielordner liegt eine fremde index.html, nichts hochgeladen."
+            fi
+          fi
+          # Zuerst Bilder und Rechner, dann die Seite
+          sftp_run "cd $ZIEL; mirror -R --no-perms --exclude-glob index.html hoststar/upload .; put hoststar/upload/index.html;" || fehler "Übertragung fehlgeschlagen."
+          echo "Webseite hochgeladen."

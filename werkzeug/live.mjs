@@ -1,5 +1,6 @@
 // Abschnitt Livewetter: Messwerte der SRF-Meteo-Stationen (skiworldcup-stmoritz.metweb.ch)
 import { esc } from './teile.mjs';
+import { umweg } from './umweg.mjs';
 import { radarHtml } from './radar.mjs';
 import { textHtml } from './srftext.mjs';
 const B = 'https://skiworldcup-stmoritz.metweb.ch/';
@@ -8,7 +9,7 @@ const UMGEBUNG = [[6791, 'Piz Corvatsch', 3302], [6797, 'Berninapass', 2260], [6
 const KAMERAS = [['Piz Nair', 3020, 'https://www.srf.ch/meteo/static/cams/p99147.jpg'], ['Corviglia', 2486, 'https://www.srf.ch/meteo/static/cams/p99006.jpg'], ['Paradiso', 2181, 'https://paradiso-stmoritz.roundshot.com/#/'], ['St. Moritz, Schweizerhof', 1815, 'https://schweizerhof.roundshot.com/stmoritz/#/'], ['Muottas Muragl', 2453, 'https://www.srf.ch/meteo/static/cams/p99036.jpg'], ['Corvatsch Murtèl', 3003, 'https://www.srf.ch/meteo/static/cams/p99075.jpg']];
 
 export async function liveLaden() {
-  const r = await fetch(B + 'venues/proxy.php?ids=' + [...PISTE, ...UMGEBUNG].map(s => s[0]).join(','), { signal: AbortSignal.timeout(20000) });
+  const r = await fetch(umweg.adresse(B + 'venues/proxy.php?ids=' + [...PISTE, ...UMGEBUNG].map(s => s[0]).join(',')), { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('Status ' + r.status);
   const zahl = x => x === '' || x == null || !Number.isFinite(+x) ? null : +x, out = {};
   for (const s of (await r.json()).stations) {

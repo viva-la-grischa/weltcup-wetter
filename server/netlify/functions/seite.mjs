@@ -1,4 +1,5 @@
 // Startseite, Knopf «Aktualisieren» und eigene Renntage (?tage=2026-12-18_9-14,2026-12-19_10-13)
+import { gunzipSync } from 'node:zlib';
 import D from '../lib/daten.mjs';
 import { abrufen } from '../lib/abrufen.mjs';
 import { seite } from '../lib/seite.mjs';
@@ -15,7 +16,7 @@ async function holen(rennen) {
   const k = alsText(rennen), s = stand.get(k);
   if (s && (Date.now() - s.zeit < 30000 || k == stdText && heute() > rennen.at(-1).datum)) return s.X;
   if (!laeufe.has(k)) laeufe.set(k, (async () => {
-    if (rennen.some(r => r.von != 9 || r.bis != 14)) stundenwerte ??= Buffer.from((await import('../lib/stunden.mjs')).default, 'base64');
+    if (rennen.some(r => r.von != 9 || r.bis != 14)) stundenwerte ??= gunzipSync(Buffer.from((await import('../lib/stunden.mjs')).default, 'base64'));
     const { X, hinweise } = await abrufen({ ...D, stundenwerte, rennen, alt: stand.get(stdText).X });
     hinweise.forEach(h => console.log(h));
     if (stand.size > 12) for (const a of stand.keys()) if (a != stdText) { stand.delete(a); break; }

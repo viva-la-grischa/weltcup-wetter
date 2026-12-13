@@ -78,8 +78,8 @@ const stell=()=>{const n=er.children.length;mehr.disabled=n>=${MAX_TAGE};for(con
 mehr.addEventListener('click',()=>{const l=er.lastElementChild,n=l.cloneNode(true),d=l.querySelector('input'),v=d.value?new Date(Date.parse(d.value)+864e5).toISOString().slice(0,10):'';n.querySelector('input').value=d.max&&v>d.max?'':v;l.querySelectorAll('select').forEach((s,i)=>n.querySelectorAll('select')[i].value=s.value);er.append(n);stell();n.querySelector('input').focus()});
 er.addEventListener('click',e=>{const b=e.target.closest('.weg');if(b&&er.children.length>1){b.closest('.rt').remove();stell()}});
 const rechne=async(t,standard)=>{fe.textContent='';const ks=ef.querySelectorAll('.eb button'),h=ef.querySelector('.neu'),alt=h.textContent;ks.forEach(b=>b.disabled=true);h.textContent='Wird berechnet';
-try{const q=standard?'':'?tage='+t,r=await fetch('/api/aktualisieren'+q,{method:'POST',signal:AbortSignal.timeout(55000)}),x=await r.text();if(r.status===422){fe.textContent=x;throw 1}if(!r.ok||!x.includes('data-stand')){fe.textContent=r.status===429?'Zu viele Abrufe. Bitte eine Minute warten.':'Die Daten konnten nicht abgerufen werden. Bitte später nochmals versuchen.';throw 1}
-try{sessionStorage.setItem('frisch','1')}catch{}history.replaceState(null,'','/'+q);document.open();document.write(x);document.close();scrollTo(0,0)}
+try{const q=standard?'':'?tage='+t,r=await neu(q),x=await r.text();if(r.status===422){fe.textContent=x;throw 1}if(!r.ok||!x.includes('data-stand')){fe.textContent=r.status===429?'Zu viele Abrufe. Bitte eine Minute warten.':'Die Daten konnten nicht abgerufen werden. Bitte später nochmals versuchen.';throw 1}
+try{sessionStorage.setItem('frisch','1')}catch{}history.replaceState(null,'',location.pathname+q);document.open();document.write(x);document.close();scrollTo(0,0)}
 catch(e){if(e!==1)fe.textContent='Die Daten konnten nicht abgerufen werden. Bitte später nochmals versuchen.';ks.forEach(b=>b.disabled=false);h.textContent=alt;stell()}};
 ef.addEventListener('submit',e=>{e.preventDefault();const T=[...er.children].map(z=>{const[d,v,b]=z.querySelectorAll('input,select');return{d:d.value,v:+v.value,b:+b.value}});
 if(T.some(x=>!x.d)){fe.textContent='Bitte für jeden Renntag ein Datum wählen.';return}if(T.some(x=>x.v>=x.b)){fe.textContent='Das Ende des Rennfensters muss nach dem Beginn liegen.';return}if(new Set(T.map(x=>x.d)).size<T.length){fe.textContent='Jeder Renntag darf nur einmal vorkommen.';return}
@@ -92,13 +92,26 @@ function einstellungen(X, standard) {
 
 // Nur auf dem eigenen Server: Daten neu abrufen, PDF über den Druckdialog
 const SERVER_JS = `
+const neu=q=>window.wetterNeu?window.wetterNeu(q):fetch('/api/aktualisieren'+q,{method:'POST',signal:AbortSignal.timeout(55000)});
 const k=document.querySelector('.pdf'),m=document.querySelector('.melde'),a=document.querySelector('.neu-laden');
 k.disabled=false;k.textContent='PDF speichern';
 k.addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([JSON.parse(document.getElementById('druck').textContent)],{type:'text/html'}));if(!window.open(u))m.textContent='Bitte Pop-ups für diese Seite erlauben.'});
 try{if(sessionStorage.getItem('frisch')){sessionStorage.removeItem('frisch');m.textContent='Prognose, MeteoSchweiz, Wetter-Alarm und Livewetter sind auf dem neusten Stand.'}}catch{}
 a.addEventListener('click',async()=>{a.disabled=true;a.lastElementChild.textContent='Wird aktualisiert';m.textContent='Die Daten werden neu abgerufen. Das dauert einige Sekunden.';
-try{const r=await fetch('/api/aktualisieren'+location.search,{method:'POST',signal:AbortSignal.timeout(55000)});if(!r.ok)throw 0;const h=await r.text();if(!h.includes('data-stand'))throw 0;try{sessionStorage.setItem('frisch','1')}catch{}document.open();document.write(h);document.close();scrollTo(0,0)}
+try{const r=await neu(location.search);if(!r.ok)throw 0;const h=await r.text();if(!h.includes('data-stand'))throw 0;try{sessionStorage.setItem('frisch','1')}catch{}document.open();document.write(h);document.close();scrollTo(0,0)}
 catch{m.textContent='Die Daten konnten nicht abgerufen werden. Der bisherige Stand bleibt. Bitte später nochmals versuchen.';a.disabled=false;a.lastElementChild.textContent='Aktualisieren'}});${EIN_JS}`;
+
+// Hoststar kennt kein Node: Dort rechnet der Browser selbst, mit den gleichen Dateien aus werkzeug/
+const HOST_JS = r => `window.wetterNeu=async(q,o)=>(await import(new URL('${r}',document.baseURI).href)).neu(q,o);`;
+// Beim Öffnen: Link mit eigenen Renntagen berechnen, sonst auffrischen, wenn der Stand älter als 30 Minuten ist
+const AUTO_JS = `
+(async()=>{const B=document.body.dataset,q=new URLSearchParams(location.search).get('tage')||'',p=n=>new Date(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Zurich'}).replace(' ','T')+'Z')-Date.parse(B.stand+'T'+B.uhr+':00Z');
+const fremd=q&&q!==B.tage;if(!fremd&&p()<18e5||window.wetterAuto>Date.now()-3e5)return;window.wetterAuto=Date.now();
+m.textContent=fremd?'Die Prognose für die gewählten Renntage wird berechnet.':'Neuere Daten werden abgerufen. Das dauert einige Sekunden.';a.disabled=true;
+let weg='';try{let r=await window.wetterNeu(location.search,{auto:true});if(r.status===422){history.replaceState(null,'',location.pathname);weg='Der Link mit eigenen Renntagen ist nicht mehr gültig. Du siehst die Standardtage.';r=await window.wetterNeu('',{auto:true})}if(!r.ok)throw 0;const h=await r.text();
+if(!fremd&&document.querySelector('.ein[open]')){m.textContent='Neuere Daten sind bereit. Bitte auf «Aktualisieren» tippen.';return}
+const y=scrollY;document.open();document.write(h);document.close();scrollTo(0,y);if(weg)document.querySelector('.melde').textContent=weg}
+catch{m.textContent=weg||fremd?'Die gewählten Renntage konnten nicht berechnet werden. Bitte später nochmals versuchen.':'Neuere Daten sind zurzeit nicht abrufbar. Du siehst den letzten Stand.'}finally{a.disabled=false}})();`;
 
 // Läuft im Browser
 const BASIS_JS = `{
@@ -124,8 +137,8 @@ const laden=async()=>{const r=await fetch('prognose.pdf');if(!r.ok)throw 0;const
 k.disabled=false;k.textContent='PDF speichern';laden().catch(()=>{})})();
 k.addEventListener('click',async()=>{m.textContent='';k.disabled=true;try{if(!datei)await laden();await dl.save({filename:k.dataset.name,data:datei});m.textContent='PDF gespeichert.'}catch(e){const c=e&&e.code;m.textContent=c==='declined'?'':c==='rate_limited'?'Bitte kurz warten und nochmals versuchen.':c==='host_unavailable'?'Diese App kann keine Dateien speichern. Bitte die Seite im Browser öffnen.':'Das PDF konnte nicht gespeichert werden. Bitte nochmals versuchen.'}k.disabled=false});`;
 
-// druck: PDF-Vorlage (nur auf dem eigenen Server). netz: Adresse des eigenen Servers für den Knopf auf claude.ai
-export function seite(X, kopf, { druck, netz, standard } = {}) {
+// druck: PDF-Vorlage (nur auf dem eigenen Server). rechner: Adresse des Rechners, der im Browser läuft (Hoststar). netz: Adresse des eigenen Servers für den Knopf auf claude.ai
+export function seite(X, kopf, { druck, netz, standard, rechner } = {}) {
   const FL = fensterLang(X.rennen), FK = fensterKurz(X.rennen), gleich = einheitlich(X.rennen);
   const R = X.rennen, T = X.texte, S = X.stunden.tage, N = R.length, D = X.dienste;
   const titelZeile = (t, u) => `<tr class="pt"><th colspan="${N + 1}">${t}<span>${u}</span></th></tr><tr class="tg"><td></td>${R.map(r => `<th scope="col">${R.length > 3 ? `<abbr title="${r.name}">${r.name.slice(0, 2)}</abbr>` : r.name}<span>${dm(r.datum)}${gleich ? '' : `<br>${zeit(r)}`}</span></th>`).join('')}</tr>`;
@@ -154,8 +167,8 @@ ${titelZeile('Sicht', `% der Zeit mit Nebel auf der Piste, ${FK}`)}${gross('Mitt
   return kaesten(`<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Wetterprognose Skiweltcup St. Moritz</title>
 <meta name="claude:search" content="Wetterprognose für die FIS-Skirennen an der Corviglia, St. Moritz, ${zeitraum(R)}. Zeigt Böen, Temperatur, Neuschnee und Sicht im Rennfenster ${FL}, Schneefall pro Stunde, Modellwerte und Angaben der Wetterdienste. Mobile Seite mit PDF zum Speichern.">
-<meta name="viewport" content="width=device-width,initial-scale=1">${druck ? `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Wetter WCStM"><meta name="theme-color" content="#1a345c">` : ''}
-<style>${CSS}${LIVE_CSS}${TEXT_CSS}${SCHNEE_CSS}${KNOPF_CSS}${druck ? EIN_CSS + RADAR_CSS : ''}${ABSCHNITT_CSS}${DIENSTE_CSS}</style></head><body data-stand="${X.heute}"${R.length > 3 ? ' class="n4"' : ''}>
+<meta name="viewport" content="width=device-width,initial-scale=1">${druck ? `<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Wetter WCStM"><meta name="theme-color" content="#1a345c">` : ''}
+<style>${CSS}${LIVE_CSS}${TEXT_CSS}${SCHNEE_CSS}${KNOPF_CSS}${druck ? EIN_CSS + RADAR_CSS : ''}${ABSCHNITT_CSS}${DIENSTE_CSS}</style></head><body data-stand="${X.heute}" data-uhr="${X.uhr}" data-tage="${alsText(R)}"${R.length > 3 ? ' class="n4"' : ''}>
 <header class="kopf"><img class="tb" src="titelbild.webp" alt="" width="2000" height="860" fetchpriority="high"><div class="lo w"><img src="logo-weiss.webp" alt="FIS Ski World Cup St. Moritz" width="76" height="84"><img class="pa" src="partner-weiss.webp" alt="St. Moritz, Engadin, Graubünden und weitere Partner" width="362" height="92"></div><div class="w ti"><div><h1>Wetterprognose Skiweltcup St.&nbsp;Moritz</h1><p><span class="nw">Corviglia, ${zeitraum(R)}</span>, <span${gleich ? ' class="nw"' : ''}>Rennfenster ${FL}</span></p></div><div class="stand"><b>Stand ${dmj(X.heute)}, ${X.uhr} Uhr</b><div class="kn"><button type="button" class="pdf" disabled data-name="Wetterprognose_Skiweltcup_St_Moritz_Stand_${dmj(X.heute)}.pdf">PDF wird vorbereitet</button>${druck ? `<button type="button" class="neu-laden">${PFEILE}<span>Aktualisieren</span></button>` : netz ? `<a class="neu-laden" href="${esc(netz)}" target="_blank" rel="noopener">${PFEILE}<span>Aktualisieren</span></a>` : ''}</div></div>${druck ? einstellungen(X, standard) : ''}<p class="melde" role="status"></p><p class="alt"></p></div></header>
 <nav aria-label="Abschnitte"><div class="w"><i class="i"></i><a href="#uebersicht" aria-current="true">Übersicht</a><a href="#livewetter">Livewetter</a><a href="#schneefall">Schnee</a><a href="#modelle">Modelle</a><a href="#wetterdienste">Dienste</a><a href="#berechnung">Info</a></div></nav>
 <main>
@@ -167,6 +180,6 @@ ${titelZeile('Sicht', `% der Zeit mit Nebel auf der Piste, ${FK}`)}${gross('Mitt
 <section id="wetterdienste"><h2>Angaben der Wetterdienste</h2><p class="u">Ganzer Tag, nicht in die Prognose eingerechnet. Der Balken zeigt die Schneemenge im Vergleich, der Name öffnet die Webseite</p>${tabs('di', R)}${dienste}<div class="wort"><div><h3>Schnee</h3><p>${dt.schnee}</p></div><div><h3>Temperatur</h3><p>${dt.temperatur}</p></div><div><h3>Wind</h3><p>${dt.wind}</p></div><div><h3>Sicht</h3><p>${dt.sicht}</p></div></div><p class="fuss">${dienstStand(D)}. Übrige Dienste: abgelesen am ${dmj(D.abgelesen)}. «–» = nicht angegeben, «~» = ungefährer Wert. MeteoSchweiz und Wetter-Alarm nennen nur Niederschlag in mm, hier in Schnee umgerechnet: 1 mm gibt rund 1 cm, gezählt bei höchstens 1 °C. Bei SRF Meteo sind Wind und Böen aus der Grafik abgelesen. Heller Teil des Balkens: Spanne bis zum höchsten Wert. bergfex gibt den Wind nur als Stufe an.${R.some(r => D.quellen.filter(q => q.tage[r.datum]).length < 3) ? ' Für Renntage, die von den ursprünglichen abweichen, liegen höchstens Werte von MeteoSchweiz und Wetter-Alarm vor.' : ''}</p></section>
 <section id="berechnung"><h2>So wurde gerechnet</h2><ul><li>Messwerte von Mast 17, Mast 10 und Salastrains aus ${X.tage} Wintertagen seit Januar 2024.</li><li>Vergleich mit 5 Modellen, jeweils gleich viele Tage im Voraus wie jetzt. Die Abweichung je Station ist in die Prognose eingerechnet.</li><li>Böen und Temperatur: An 8 von 10 Tagen lag der gemessene Wert im fett geschriebenen Bereich.</li><li>Neuschnee bis 07 Uhr: Messungen an der SLF-Station Valetta bei ähnlichen früheren Prognosen (${R.map(r => `${r.nt} ${r.neuschnee.faelle} Fälle`).join(', ')}).</li><li>Sicht: grobe Schätzung aus der Luftfeuchte an den 25 ähnlichsten Tagen, auf 5 % gerundet.</li></ul></section>
 </main><footer><div class="w">Quellen: wetterwerte.metweb.ch, SLF, open-meteo.com, MeteoSchweiz, Wetter-Alarm, SRF Meteo, meteoblue, Morecast, bergfex, Snowiest. Keine amtliche Prognose.</div></footer>
-${druck ? `<script type="application/json" id="druck">${JSON.stringify(druck).replace(/</g, '\\u003c')}</script>` : ''}<script>${BASIS_JS}${druck ? SERVER_JS : PDF_JS}
+${druck ? `<script type="application/json" id="druck">${JSON.stringify(druck).replace(/</g, '\\u003c')}</script>` : ''}<script>${rechner ? HOST_JS(rechner) : ''}${BASIS_JS}${druck ? SERVER_JS : PDF_JS}${rechner ? AUTO_JS : ''}
 }${druck ? ';{' + RADAR_JS + '}' : ''}</script></body></html>`);
 }

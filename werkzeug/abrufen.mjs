@@ -6,7 +6,7 @@ import { textLaden } from './srftext.mjs';
 import { historieFuer } from './fenster.mjs';
 
 // alt: letzter Stand, seine Werte bleiben stehen, wenn MeteoSchweiz, Wetter-Alarm oder die Stationen nicht antworten
-// rennen: [{ datum, von, bis }], stundenwerte: Inhalt von daten/stunden.bin.gz
+// rennen: [{ datum, von, bis }], stundenwerte: entpackter Inhalt von daten/stunden.bin.gz
 export async function abrufen({ historie, stundenwerte, rennen, dienste, alt }) {
   const jetzt = new Date(), hinweise = [], tage = rennen.map(r => r.datum);
   const heute = jetzt.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), uhr = jetzt.toLocaleTimeString('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });

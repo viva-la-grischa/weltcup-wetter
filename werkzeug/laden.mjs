@@ -1,11 +1,12 @@
 // Holt die aktuellen Modellläufe (Open-Meteo) und die Ortsprognose von MeteoSchweiz.
 import { tagPlus } from './rechnen.mjs';
+import { umweg } from './umweg.mjs';
 const ORT = 'latitude=46.508&longitude=9.819&timezone=Europe%2FZurich';
 const PL = [850, 800, 750, 700].flatMap(p => [`relative_humidity_${p}hPa`, `geopotential_height_${p}hPa`]).join(',');
 async function holen(url, versuche = 4) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(60000) }), j = await r.json();
+      const r = await fetch(umweg.adresse(url), { signal: AbortSignal.timeout(60000) }), j = await r.json();
       if (!r.ok || j.error) throw new Error(j.reason || `Status ${r.status}`);
       return j;
     } catch (e) {

@@ -1,5 +1,4 @@
 // Frei wählbare Renntage und Rennfenster: Eingabe prüfen, Vergleichswerte für jedes Fenster bilden
-import { gunzipSync } from 'node:zlib';
 import { tagPlus, STATIONEN } from './rechnen.mjs';
 export const MAX_TAGE = 4;
 export class Eingabefehler extends Error {}
@@ -27,17 +26,17 @@ export function lesen(text, heute) {
 
 const LEER = -32768, r = (x, n) => x == null ? null : +x.toFixed(n), summe = a => a.reduce((x, y) => x + y, 0);
 let W = null; const merk = new Map();
-function entpacken(gz) {
-  const B = gunzipSync(gz), n = B.length / 2; W = new Int16Array(n);
+function einlesen(B) {
+  const n = B.length / 2; W = new Int16Array(n);
   for (let i = 0; i < n; i++) W[i] = B[i] | B[n + i] << 8;
 }
 
 // Gleicher Aufbau wie historie.json, aber für das Fenster von-bis. Für 09-14 Uhr gilt historie.json selbst.
-export function historieFuer(H, gz, von, bis) {
+export function historieFuer(H, roh, von, bis) {
   if (von == 9 && bis == 14) return H;
   const k = von + '-' + bis;
   if (merk.has(k)) return merk.get(k);
-  if (!W) entpacken(gz);
+  if (!W) einlesen(roh);
   const D = H.tage.length, n = bis - von, out = { tage: H.tage, hn: H.hn, obs: {}, fc: [] };
   const teil = i => Array.from(W.subarray(i + von, i + bis));
   STATIONEN.forEach((s, si) => {

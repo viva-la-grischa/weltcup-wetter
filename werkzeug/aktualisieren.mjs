@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { abrufen } from './abrufen.mjs';
@@ -24,7 +25,7 @@ if (nurGestalten) {
   for (const q of X.dienste.quellen) q.url = neu.find(n => n.name == q.name && n.ort == q.ort)?.url ?? q.url;
 }
 else {
-  const erg = await abrufen({ historie: J(P('daten', 'historie.json')), stundenwerte: fs.readFileSync(P('daten', 'stunden.bin.gz')), rennen, dienste: J(P('daten', 'dienste.json')), alt: fs.existsSync(P('daten', 'letzte.json')) ? J(P('daten', 'letzte.json')) : null });
+  const erg = await abrufen({ historie: J(P('daten', 'historie.json')), stundenwerte: gunzipSync(fs.readFileSync(P('daten', 'stunden.bin.gz'))), rennen, dienste: J(P('daten', 'dienste.json')), alt: fs.existsSync(P('daten', 'letzte.json')) ? J(P('daten', 'letzte.json')) : null });
   X = erg.X;
   for (const h of erg.hinweise) console.log('Hinweis: ' + h);
 }
