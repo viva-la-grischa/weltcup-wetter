@@ -1,0 +1,4 @@
+node_modules/
+server/.netlify/
+# Wird mit "node server/packen.mjs" erzeugt
+server/netlify/lib/

@@ -1,0 +1,36 @@
+// Gestaltung der Abschnitte, angelehnt an skiweltcup-stmoritz.ch: feine Rahmen, eckige Kästen, breite Titel, wechselnde Flächen
+import { SCHRIFT } from './schrift.mjs';
+export const ABSCHNITT_CSS = `
+@font-face{font-family:Titel;src:url(${SCHRIFT}) format('woff2');font-weight:800;font-display:swap}
+:root{--rahmen:light-dark(#c5ceeb,#33476f);--flaeche:light-dark(#e2e7f6,#16284c);--gelb:#ffd800}
+body *:not(.dot,.rs button){border-radius:0!important}
+h1,h2,h3,.ue .pt th{font-family:Titel,"Arial Black",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0;overflow-wrap:break-word}
+h3 small,h3 span,.ue .pt span{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-transform:none}
+.kopf h1{font-size:clamp(21px,6.3vw,38px);line-height:1.14}h2{font-size:clamp(23px,7vw,28px);line-height:1.14}h3{font-size:15.5px;line-height:1.35}.ue .pt th{font-size:16px}
+main>section,main>section:first-child{padding-block:20px;border-top:0}main>section>.w{padding-inline:10px}
+.sk{padding:30px 12px 26px}.sk .u{margin-top:10px;font-size:15px}.sb{padding:24px 12px 30px}.sb>:first-child{margin-top:0}.sb>.ue:first-child tr.pt:first-child th{padding-top:0}
+/* Titelbild: Foto mit dunklem Verlauf, damit der weisse Text gut lesbar ist */
+.kopf{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:560px}.kopf::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(13,26,52,.94),rgba(13,26,52,.8) 42%,rgba(13,26,52,.12) 72%,rgba(13,26,52,.42))}.kopf img{height:auto;min-height:0;object-fit:contain}.kopf .tb{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:41% 50%}
+.kopf .lo{display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-block:18px 0}.kopf .lo img{width:76px}.kopf .lo .pa{display:none;width:362px}.kopf .ti{width:100%;padding-block:150px 20px}.kopf p{color:#e3ebf6}
+/* Weiss mit Rahmen: Übersicht, Modelle, Wetterdienste */
+#uebersicht .sk,#modelle .sk{border:1px solid var(--rahmen);border-bottom:0}#uebersicht .sb,#modelle .sb,#wetterdienste .sb{border:1px solid var(--rahmen)}
+/* Dunkelblau: Livewetter */
+#livewetter{color-scheme:dark;background:#1a345c;color:#fff;--titel:#fff;--ink:#fff;--leise:#ccd7e8;--linie:rgba(255,255,255,.26);--feld:rgba(255,255,255,.09);--balken:#8fc3f5;--rosa:#ffb3d1}
+#livewetter .sk{border:1px solid rgba(255,255,255,.55);border-bottom:0}#livewetter .sb{border:1px solid rgba(255,255,255,.55)}
+#livewetter .lb,#livewetter .ll a,#livewetter .rp{background:#fff;color:#1a345c}#livewetter .ll a small{color:#4a5a70}#livewetter .ll a::after{border-color:#1a345c}#livewetter .rk button[aria-pressed=true]{background:#fff;color:#1a345c}#livewetter .ll a:active{background:#d6e1f0}#livewetter .rl input{accent-color:#fff}#livewetter :focus-visible{outline-color:var(--gelb)}
+#livewetter .ls{border:1px solid var(--linie)}
+/* Hellblaue Fläche mit weissem Kasten: Schneefall, Berechnung */
+#schneefall,#berechnung{background:var(--flaeche)}#schneefall .sb,#berechnung .sb{background:var(--bg)}#schneefall .sk,#berechnung .sk{padding-inline:2px}
+/* Gelber Titel: Wetterdienste */
+#wetterdienste .sk{background:var(--gelb)}#wetterdienste .sk h2{color:#14294d}#wetterdienste .sk .u{color:#2b2a22}.neu-laden{background:var(--gelb)}
+/* Texte als Kästchen nebeneinander */
+.wort{gap:0;margin-top:36px;border:1px solid var(--rahmen);border-width:1px 0 0 1px}.wort>div{padding:18px 14px 20px;border:1px solid var(--rahmen);border-width:0 1px 1px 0}.wort p{margin-top:8px}
+.sb>.fuss:last-child{margin-bottom:0}footer{border-top:1px solid rgba(255,255,255,.35)}
+@media(max-width:759px){#uebersicht :is(.sk,.sb),#wetterdienste :is(.sk,.sb),#modelle :is(.sk,.sb){padding-inline:8px}.gi>div:first-child h3{margin-top:0}.d thead th{white-space:nowrap;font-size:12.5px}#livewetter .sb>.ra .rb{margin-inline:-12px}}
+@media(hover:hover){#livewetter .lb:hover,#livewetter .ll a:hover{background:#dfe9f6}.neu-laden:not(:disabled):hover{background:#ffe34d}}
+@media(min-width:760px){.kopf{min-height:540px}.kopf::before{background:linear-gradient(to right,rgba(13,26,52,.72),rgba(13,26,52,.3) 55%,transparent 80%),linear-gradient(to top,rgba(13,26,52,.55),transparent 55%,rgba(13,26,52,.35))}.kopf .tb{object-position:50% 100%}.kopf .lo .pa{display:block}.kopf .ti{grid-template-columns:1fr;gap:16px;padding-block:130px 26px}.kopf .stand{align-items:flex-start;gap:12px}.kopf h1{font-size:44px;max-width:17em}main>section,main>section:first-child{padding-block:36px}main>section>.w{padding-inline:16px}.gi>div:nth-child(-n+2) h3,.tabs.nurh+.tag h3{margin-top:0!important}.sk{padding:52px 32px 40px}.sk .u{font-size:17px;margin-top:12px}.sb{padding:40px 32px 48px}h2{font-size:40px}h3{font-size:19px}.ue .pt th{font-size:20px}.ls h3,.wort h3,.gi h3{font-size:16px}.wort{margin-top:56px}.wort>div{padding:24px 22px 28px}#schneefall .sk,#berechnung .sk{padding-inline:0}}
+@media(min-width:760px) and (max-height:900px){.ra{display:grid}.rk{width:100%}.rs{order:1}.rb{order:2}.rf{order:3}.rn{order:4}}
+@media(min-width:760px) and (max-width:1000px){.wort{grid-template-columns:1fr 1fr}}`;
+
+// Fasst Titel und Inhalt jedes Abschnitts in eigene Kästen
+export const kaesten = html => html.replace(/(<section id="[a-z]+">)(<h2>[^<]*<\/h2>(?:<p class="u">[^<]*<\/p>)?)([\s\S]*?)<\/section>/g, '$1<div class="w"><div class="sk">$2</div><div class="sb">$3</div></div></section>');
