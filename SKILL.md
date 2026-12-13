@@ -45,3 +45,6 @@ https://github.com/viva-la-grischa/weltcup-wetter. Netlify ist nicht damit verbu
 
 ## Schrift Akira
 Alle Titel der Webseite nutzen Akira Super Bold aus dem CI-Ordner: `server/public/akira.woff2`, kleine Titel (H3) Akira Bold (`akira-bold.woff2`), nur die nötigen Zeichen. Gekaufte Schrift, deshalb in `.gitignore`. Auf claude.ai zusammen mit den Bildern veröffentlichen. Fehlt die Datei, erscheint Archivo.
+
+## Prognosetext von SRF Meteo
+`werkzeug/srftext.mjs` liest `data/wetter.html` von skiworldcup-stmoritz.metweb.ch bei jeder Aktualisierung: nur der deutsche Teil, mit Name, Zeit und Alter. Ändert SRF den Aufbau, bleibt der letzte Text stehen und es erscheint ein Hinweis. `daten/letzte.json` und `webseite/` enthalten den Text von SRF und werden deshalb nicht ins öffentliche GitHub-Repository übernommen.

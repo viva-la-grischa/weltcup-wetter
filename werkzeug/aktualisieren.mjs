@@ -8,6 +8,7 @@ import { abrufen } from './abrufen.mjs';
 import { pdfHtml } from './pdf.mjs';
 import { seite } from './seite.mjs';
 import { liveLaden } from './live.mjs';
+import { textLaden } from './srftext.mjs';
 import { normal } from './fenster.mjs';
 
 const W = path.dirname(fileURLToPath(import.meta.url)), P = (...a) => path.join(path.dirname(W), ...a), J = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -28,6 +29,7 @@ else {
   for (const h of erg.hinweise) console.log('Hinweis: ' + h);
 }
 if (nurGestalten) try { X.live = await liveLaden(); } catch (e) { console.log(`Hinweis: Livewetter nicht abrufbar (${e.message}), die letzten Messwerte bleiben.`); }
+if (nurGestalten) try { X.srftext = await textLaden(); } catch (e) { console.log(`Hinweis: Prognosetext nicht abrufbar (${e.message}), der letzte Text bleibt.`); }
 
 const kopf = 'data:image/webp;base64,' + fs.readFileSync(P('daten', 'kopf.webp')).toString('base64'), web = P('webseite');
 fs.mkdirSync(web, { recursive: true });
