@@ -2,11 +2,12 @@
 import { SCHRIFT } from './schrift.mjs';
 export const ABSCHNITT_CSS = `
 @font-face{font-family:Titel;src:url(${SCHRIFT}) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Akira;src:url(akira.woff2) format('woff2');font-weight:800;font-display:swap}
 :root{--rahmen:light-dark(#c5ceeb,#33476f);--flaeche:light-dark(#e2e7f6,#16284c);--gelb:#ffd800}
 body *:not(.dot,.rs button){border-radius:0!important}
 h1,h2,h3,.ue .pt th{font-family:Titel,"Arial Black",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0;overflow-wrap:break-word}
 h3 small,h3 span,.ue .pt span{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-transform:none}
-.kopf h1{font-size:clamp(21px,6.3vw,38px);line-height:1.14}h2{font-size:clamp(23px,7vw,28px);line-height:1.14}h3{font-size:15.5px;line-height:1.35}.ue .pt th{font-size:16px}
+.kopf h1{font-family:Akira,Titel,"Arial Black",sans-serif;font-size:clamp(21px,6.3vw,38px);line-height:1.14}h2{font-size:clamp(23px,7vw,28px);line-height:1.14}h3{font-size:15.5px;line-height:1.35}.ue .pt th{font-size:16px}
 main>section,main>section:first-child{padding-block:20px;border-top:0}main>section>.w{padding-inline:10px}
 .sk{padding:30px 12px 26px}.sk .u{margin-top:10px;font-size:15px}.sb{padding:24px 12px 30px}.sb>:first-child{margin-top:0}.sb>.ue:first-child tr.pt:first-child th{padding-top:0}
 /* Titelbild: Foto mit dunklem Verlauf, damit der weisse Text gut lesbar ist */
@@ -31,6 +32,7 @@ nav{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--rahmen)}n
 .wort{gap:0;margin-top:36px;border:1px solid var(--rahmen);border-width:1px 0 0 1px}.wort>div{padding:18px 14px 20px;border:1px solid var(--rahmen);border-width:0 1px 1px 0}.wort p{margin-top:8px}
 .sb>.fuss:last-child{margin-bottom:0}footer{border-top:1px solid rgba(255,255,255,.35)}
 @media(max-width:759px){#uebersicht :is(.sk,.sb),#wetterdienste :is(.sk,.sb),#modelle :is(.sk,.sb){padding-inline:8px}.gi>div:first-child h3{margin-top:0}.d thead th{white-space:nowrap;font-size:12.5px}#livewetter .sb>.ra .rb{margin-inline:-12px}}
+@media(max-width:345px){.d td,.d th,.d thead th{font-size:11.5px;padding-inline:1px}.d small{font-size:11px}}
 @media(hover:hover){#livewetter .lb:hover,#livewetter .ll a:hover{background:#dfe9f6}.neu-laden:not(:disabled):hover{background:#ffe34d}}
 @media(min-width:760px){.kopf{min-height:540px}.kopf::before{background:linear-gradient(to right,rgba(13,26,52,.72),rgba(13,26,52,.3) 55%,transparent 80%),linear-gradient(to top,rgba(13,26,52,.55),transparent 55%,rgba(13,26,52,.35))}.kopf .tb{object-position:50% 100%}.kopf .lo .pa{display:block}.kopf .ti{grid-template-columns:1fr;gap:16px;padding-block:130px 26px}.kopf .stand{align-items:flex-start;gap:12px}.kopf h1{font-size:44px;max-width:17em}main>section,main>section:first-child{padding-block:36px}main>section>.w{padding-inline:16px}.gi>div:nth-child(-n+2) h3,.tabs.nurh+.tag h3{margin-top:0!important}.sk{padding:52px 32px 40px}.sk .u{font-size:17px;margin-top:12px}.sb{padding:40px 32px 48px}h2{font-size:40px}h3{font-size:19px}.ue .pt th{font-size:20px}.ls h3,.wort h3,.gi h3{font-size:16px}.wort{margin-top:56px}.wort>div{padding:24px 22px 28px}#schneefall .sk,#berechnung .sk{padding-inline:0}}
 @media(min-width:760px) and (max-height:900px){.ra{display:grid}.rk{width:100%}.rs{order:1}.rb{order:2}.rf{order:3}.rn{order:4}}
