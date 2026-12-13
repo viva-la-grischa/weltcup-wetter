@@ -2,7 +2,7 @@
 
 Wetterprognose für die FIS-Skirennen an der Corviglia, St. Moritz (18. bis 20. Dezember 2026), als Webseite und als PDF.
 
-Online: http://weltcupwetter.miozzari.gr
+Online: https://weltcupwetter.miozzari.gr
 
 ## Aufbau
 
