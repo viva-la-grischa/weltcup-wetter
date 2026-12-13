@@ -14,7 +14,7 @@ export function pdfHtml(X, kopf, css) {
   const big = (n, u, s) => `<td><div class="big">${n}<small>${u}</small></div><div class="subs">${s}</div></td>`;
   const row = (t, u, f) => `<tr><th>${t}<span>${u}</span></th>${R.map(f).join('')}</tr>`;
   const st = (o, u = '') => ST.map(s => { const x = o.st[s.id]; return `<span><i style="background:${SF[s.id]}"></i>${s.name} ${x ? z(x.prognose) + u : '–'}<b class="br">${x ? `${z(x.von)} bis ${z(x.bis)}${u}` : '–'}</b></span>`; }).join('');
-  const p1 = head('Wetterprognose Skiweltcup St. Moritz 2026', `Rennfenster ${FL} | Basis: Mast 17, Mast 10 und Salastrains`, 1) +
+  const p1 = head('Wetterprognose Skiweltcup St. Moritz', `Rennfenster ${FL} | Basis: Mast 17, Mast 10 und Salastrains`, 1) +
     `<table class="mx"><tr class="hd"><td></td>${R.map(r => `<td><b>${r.name}</b> ${dm(r.datum)}${gleich ? '' : `<span>${zeit(r)} Uhr</span>`}</td>`).join('')}</tr>` +
     row('Stärkste Böe', `${FK}, Mittel der Stationen<br>Fett: Bereich an 8 von 10 Tagen`, r => big(z(r.boee.mittel), 'km/h', st(r.boee))) +
     row('Temperatur', `${FK}, Mittel der Stationen<br>Fett: Bereich an 8 von 10 Tagen`, r => big(z(r.temp.mittel), '°C', st(r.temp, '°'))) +
@@ -102,5 +102,5 @@ export function pdfHtml(X, kopf, css) {
     cols([['Schnee', dt.schnee], ['Temperatur', dt.temperatur], ['Wind', dt.wind], ['Sicht', dt.sicht]]) +
     foot(`${dienstStand(D)}. Übrige Dienste abgelesen am ${dmj(D.abgelesen)}. «–» = auf der Seite nicht angegeben oder nicht abrufbar. * Aus Niederschlag in mm umgerechnet: 1 mm gibt rund 1 cm Schnee, gezählt bei höchstens 1 °C. SRF Meteo (skiworldcup-stmoritz.metweb.ch): Wind und Böen aus der Grafik abgelesen; die Balken sind dort nicht beschriftet und hier als Böen gedeutet. bergfex gibt den Wind als Zahl ohne Einheit an. Snowiest: Durchschnitt von 4 bis 5 Modellen aus Open-Meteo, also teilweise dieselben Daten wie in unserer Prognose. Weitere Quellen: meteoschweiz.admin.ch, wetteralarm.ch, meteoblue.com, morecast.com, bergfex.ch, snowiest.app.`);
 
-  return `<!doctype html><html lang="de" class="n${N}"><meta charset="utf-8"><title>Wetterprognose Skiweltcup St. Moritz 2026</title><style>${css}</style><body>${[p1, p2, p3, p4, p5].map(p => `<div class="page"><img class="bn" src="${kopf}" alt="FIS Ski World Cup St. Moritz">${p}</div>`).join('')}</body></html>`;
+  return `<!doctype html><html lang="de" class="n${N}"><meta charset="utf-8"><title>Wetterprognose Skiweltcup St. Moritz</title><style>${css}</style><body>${[p1, p2, p3, p4, p5].map(p => `<div class="page"><img class="bn" src="${kopf}" alt="FIS Ski World Cup St. Moritz">${p}</div>`).join('')}</body></html>`;
 }
