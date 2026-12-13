@@ -38,7 +38,7 @@ nav{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--rahmen)}n
 @media(min-width:1080px){.ls h3{flex-direction:column;gap:2px}}
 @media(hover:hover){#livewetter .lb:hover,#livewetter .ll a:hover{background:#dfe9f6}.neu-laden:not(:disabled):hover{background:#ffe34d}}
 @media(min-width:760px){.kopf{min-height:540px}.kopf::before{background:linear-gradient(to right,rgba(13,26,52,.72),rgba(13,26,52,.3) 55%,transparent 80%),linear-gradient(to top,rgba(13,26,52,.55),transparent 55%,rgba(13,26,52,.35))}.kopf .tb{object-position:50% 100%}.kopf .lo .pa{display:block}.kopf .ti{grid-template-columns:1fr;gap:16px;padding-block:130px 26px}.kopf .stand{align-items:flex-start;gap:12px}.kopf h1{font-size:44px;max-width:17em}main>section,main>section:first-child{padding-block:36px}main>section>.w{padding-inline:16px}.gi>div:nth-child(-n+2) h3,.tabs.nurh+.tag h3{margin-top:0!important}.sk{padding:52px 32px 40px}.sk .u{font-size:17px;margin-top:12px}.sb{padding:40px 32px 48px}h2{font-size:40px}h3{font-size:19px}.ue .pt th{font-size:20px}.ls h3,.wort h3,.gi h3{font-size:16px}.wort{margin-top:56px}.wort>div{padding:24px 22px 28px}#schneefall .sk,#berechnung .sk{padding-inline:0}}
-@media(min-width:760px) and (max-height:900px){.ra{display:grid}.rk{width:100%}.rs{order:1}.rb{order:2}.rf{order:3}.rn{order:4}}
+@media(min-width:760px) and (max-height:900px){.ra{display:grid}.rs{order:1}.rb{order:2}.rg{order:3}.rn{order:4}}
 @media(min-width:760px) and (max-width:1000px){.wort{grid-template-columns:1fr 1fr}}`;
 
 // Fasst Titel und Inhalt jedes Abschnitts in eigene Kästen

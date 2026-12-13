@@ -29,7 +29,7 @@ Renntage stehen in `daten/einstellungen.json`. Nur das Aussehen neu erzeugen: `n
 - `daten/stunden.bin.gz` enthält die Stundenwerte der 252 Vergleichstage. Daraus bildet `werkzeug/fenster.mjs` den Abgleich für jedes Rennfenster; für 09–14 Uhr gilt `historie.json`.
 
 ## Niederschlagsradar
-Nur auf dem eigenen Server (`server/netlify/functions/radar.mjs`, `werkzeug/radarbild.mjs`, `werkzeug/radar.mjs`). Quelle: offene Radardaten von MeteoSchweiz (data.geo.admin.ch, Sammlung ch.meteoschweiz.ogd-radar-precip, CC-BY), alle 5 Minuten, letzte 6 Stunden. Die Radarbilder von SRF nicht übernehmen: Die Nutzungsbedingungen der SRG verlangen dafür eine schriftliche Zustimmung. Die Seite auf claude.ai zeigt stattdessen einen Knopf zum eigenen Server. Grundkarten: `server/public/karte-*.webp` (swisstopo).
+Radar mit Prognose von SRF Meteo (`werkzeug/radar.mjs`), nur auf dem eigenen Server. Der Browser lädt Zeitachse und Bilder direkt bei srf.ch (meteomap-api, Karte «Niederschlagsradar»): Messung und Prognose bis rund 60 Stunden, auf Wunsch des Benutzers und laut ihm mit Vereinbarung mit SRF. Zwei Zeiträume: nächste 6 Stunden (ab 2 Stunden vorher, 5 und 15 Minuten) und nächste 2½ Tage (stündlich). Grundkarten `server/public/radar-*.webp`: swisstopo in Web-Mercator. claude.ai sperrt fremde Adressen, dort steht ein Knopf zum eigenen Server. Das frühere Radar aus offenen Daten von MeteoSchweiz liegt in der Git-Geschichte (Commit 3934722).
 
 ## Schnee bei MeteoSchweiz und Wetter-Alarm
 Beide nennen nur mm. `schneeCm` in `werkzeug/laden.mjs` rechnet um: 1 mm = rund 1 cm, nur der Anteil bei höchstens 1 °C.
