@@ -21,15 +21,15 @@ Renntage stehen in `daten/einstellungen.json`. Nur das Aussehen neu erzeugen: `n
 `werkzeug/live.mjs` holt bei jedem Lauf (auch mit `--nur-gestalten`) die Messwerte der SRF-Meteo-Stationen von skiworldcup-stmoritz.metweb.ch. Die veröffentlichte Seite kann sie nicht selbst nachladen (claude.ai sperrt fremde Adressen). Sind die Werte nicht abrufbar, bleiben die letzten mit ihrer Messzeit stehen. Für frische Werte: `node werkzeug/aktualisieren.mjs --nur-gestalten`, dann veröffentlichen.
 
 ## Eigener Server mit dem gelben Knopf «Aktualisieren»
-`server/` enthält die Fassung für Netlify: Der Knopf ruft Open-Meteo, MeteoSchweiz, Wetter-Alarm und die SRF-Meteo-Stationen neu ab und rechnet die Prognose. Die übrigen Wetterdienste (`daten/dienste.json`) sind von Hand abgelesen und ändern sich dabei nicht. Vor jeder Veröffentlichung `node server/packen.mjs` ausführen. Steht in `daten/einstellungen.json` ein Feld `netz` mit der Adresse des Servers, zeigt die Seite auf claude.ai einen gelben Knopf, der dorthin führt. Ohne Veröffentlichung auf Netlify gibt es keinen solchen Server.
+Die Webseite läuft auf Hoststar (siehe unten). Der Knopf ruft Open-Meteo, MeteoSchweiz, Wetter-Alarm und die SRF-Meteo-Stationen neu ab und rechnet die Prognose. Die übrigen Wetterdienste (`daten/dienste.json`) sind von Hand abgelesen und ändern sich dabei nicht. Das Feld `netz` in `daten/einstellungen.json` enthält die Adresse; dorthin führt der gelbe Knopf auf claude.ai.
 
 ## Renntage und Rennfenster
 - Auf dem eigenen Server stellt der Benutzer sie unter «Renntage anpassen» selbst ein (1 bis 4 Tage, volle Stunden, 7 Tage zurück bis 14 Tage voraus). Das gilt nur für seine Ansicht, die Einstellung steht in der Adresse (`?tage=2026-12-18_9-14,2026-12-19_10-13`).
-- Für alle Besucher: `rennen` in `daten/einstellungen.json` ändern, je Tag `"2026-12-18"` (09–14 Uhr) oder `{"datum":"2026-12-18","von":10,"bis":13}`. Danach `node werkzeug/aktualisieren.mjs`, `node server/packen.mjs` und auf Netlify veröffentlichen (Projekt `netzId`).
+- Für alle Besucher: `rennen` in `daten/einstellungen.json` ändern, je Tag `"2026-12-18"` (09–14 Uhr) oder `{"datum":"2026-12-18","von":10,"bis":13}`. Danach `node werkzeug/aktualisieren.mjs`, `node hoststar/packen.mjs`, dann auf GitHub laden (lädt zu Hoststar hoch) und auf claude.ai veröffentlichen.
 - `daten/stunden.bin.gz` enthält die Stundenwerte der 252 Vergleichstage. Daraus bildet `werkzeug/fenster.mjs` den Abgleich für jedes Rennfenster; für 09–14 Uhr gilt `historie.json`.
 
 ## Niederschlagsradar
-Radar mit Prognose von SRF Meteo (`werkzeug/radar.mjs`), nur auf dem eigenen Server. Der Browser lädt Zeitachse und Bilder direkt bei srf.ch (meteomap-api, Karte «Niederschlagsradar»): Messung und Prognose bis rund 60 Stunden, auf Wunsch des Benutzers und laut ihm mit Vereinbarung mit SRF. Zwei Zeiträume: nächste 6 Stunden (ab 2 Stunden vorher, 5 und 15 Minuten) und nächste 2½ Tage (stündlich). Grundkarten `server/public/radar-*.webp`: swisstopo in Web-Mercator. claude.ai sperrt fremde Adressen, dort steht ein Knopf zum eigenen Server. Das frühere Radar aus offenen Daten von MeteoSchweiz liegt in der Git-Geschichte (Commit 3934722).
+Radar mit Prognose von SRF Meteo (`werkzeug/radar.mjs`), nur auf dem eigenen Server. Der Browser lädt Zeitachse und Bilder direkt bei srf.ch (meteomap-api, Karte «Niederschlagsradar»): Messung und Prognose bis rund 60 Stunden, auf Wunsch des Benutzers und laut ihm mit Vereinbarung mit SRF. Zwei Zeiträume: nächste 6 Stunden (ab 2 Stunden vorher, 5 und 15 Minuten) und nächste 2½ Tage (stündlich). Grundkarten `hoststar/bilder/radar-*.webp`: swisstopo in Web-Mercator. claude.ai sperrt fremde Adressen, dort steht ein Knopf zum eigenen Server. Das frühere Radar aus offenen Daten von MeteoSchweiz liegt in der Git-Geschichte (Commit 3934722).
 
 ## Schnee bei MeteoSchweiz und Wetter-Alarm
 Beide nennen nur mm. `schneeCm` in `werkzeug/laden.mjs` rechnet um: 1 mm = rund 1 cm, nur der Anteil bei höchstens 1 °C.
@@ -38,13 +38,13 @@ Beide nennen nur mm. `schneeCm` in `werkzeug/laden.mjs` rechnet um: 1 mm = rund 
 `werkzeug/gestaltung.mjs`, angelehnt an skiweltcup-stmoritz.ch: feine Rahmen, eckige Kästen, breite Titel in Grossbuchstaben. Übersicht und Modelle weiss mit Rahmen, Livewetter dunkelblau, Schneefall und Berechnung hellblau mit weissem Kasten, Wetterdienste mit gelbem Titel. Die Titelschrift ist Archivo (freie Lizenz OFL, `werkzeug/schrift.mjs`, nur lateinische Buchstaben, Ziffern und wenige Zeichen), weil die Schrift der Weltcup-Seite nicht übernommen werden darf.
 
 ## Titelbild
-Foto `server/public/titelbild.webp`, darauf `logo-weiss.webp` und (nur am Computer) `partner-weiss.webp`. `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
+Foto `hoststar/bilder/titelbild.webp`, darauf `logo-weiss.webp` und (nur am Computer) `partner-weiss.webp`. `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
 
 ## GitHub
-https://github.com/viva-la-grischa/weltcup-wetter. Netlify ist nicht damit verbunden: Veröffentlichen und Hochladen sind zwei getrennte Schritte.
+https://github.com/viva-la-grischa/weltcup-wetter. Jeder Push auf `main` lädt die Webseite zu Hoststar hoch. claude.ai wird getrennt veröffentlicht.
 
 ## Schrift Akira
-Alle Titel der Webseite nutzen Akira Super Bold aus dem CI-Ordner: `server/public/akira.woff2`, kleine Titel (H3) Akira Bold (`akira-bold.woff2`), nur die nötigen Zeichen. Gekaufte Schrift, deshalb in `.gitignore`. Auf claude.ai zusammen mit den Bildern veröffentlichen. Fehlt die Datei, erscheint Archivo.
+Alle Titel der Webseite nutzen Akira Super Bold aus dem CI-Ordner: `hoststar/bilder/akira.woff2`, kleine Titel (H3) Akira Bold (`akira-bold.woff2`), nur die nötigen Zeichen. Gekaufte Schrift, deshalb in `.gitignore`. Auf claude.ai zusammen mit den Bildern veröffentlichen. Fehlt die Datei, erscheint Archivo.
 
 ## Prognosetext von SRF Meteo
 `werkzeug/srftext.mjs` liest `data/wetter.html` von skiworldcup-stmoritz.metweb.ch bei jeder Aktualisierung: nur der deutsche Teil, mit Name, Zeit und Alter. Ändert SRF den Aufbau, bleibt der letzte Text stehen und es erscheint ein Hinweis. `daten/letzte.json` und `webseite/` enthalten den Text von SRF und werden deshalb nicht ins öffentliche GitHub-Repository übernommen.

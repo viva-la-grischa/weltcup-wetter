@@ -1,4 +1,4 @@
-// Rechner im Browser: macht dasselbe wie server/netlify/functions/seite.mjs, aber ohne Node-Server
+// Rechner im Browser: holt die Daten und rechnet die Prognose, ohne Node-Server
 import D from './daten.mjs';
 import { umweg } from './umweg.mjs';
 import { abrufen } from './abrufen.mjs';

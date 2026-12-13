@@ -1,7 +1,4 @@
 node_modules/
-server/.netlify/
-# Wird mit "node server/packen.mjs" erzeugt
-server/netlify/lib/
 # Gekaufte Schrift, nicht ins öffentliche Repository
 akira*.woff2
 # Wird mit "node hoststar/packen.mjs" erzeugt

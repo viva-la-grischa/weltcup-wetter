@@ -83,9 +83,11 @@ function neuschnee(H, lead, cur) {
 // Sicht: Anteil der Zeit mit gesättigter Luft an den 25 ähnlichsten Tagen
 function sicht(H, st, lead, det, d) {
   const I = index(det, FENSTER.rennen(d));
-  const now = NAMEN.map((m, i) => ({ i, rf: reihe(det, `relative_humidity_2m_${MOD[m]}`, I), mm: reihe(det, `precipitation_${MOD[m]}`, I) })).filter(x => x.rf && x.mm);
-  if (!now.length) return null;
   const F = H.fc[lead][st.modell], ob = H.obs[st.id].nebel;
+  // nur Modelle, die für diesen Vorlauf genug Vergleichswerte haben (wie bei abgleich)
+  const da = i => ob.filter((o, k) => o != null && F.rf[k][i] != null && F.mm[k][i] != null).length >= 30;
+  const now = NAMEN.map((m, i) => ({ i, rf: reihe(det, `relative_humidity_2m_${MOD[m]}`, I), mm: reihe(det, `precipitation_${MOD[m]}`, I) })).filter(x => x.rf && x.mm && da(x.i));
+  if (!now.length) return null;
   const R = H.tage.map((t, k) => {
     if (ob[k] == null || !now.every(x => F.rf[k][x.i] != null && F.mm[k][x.i] != null)) return null;
     return { o: ob[k], f: [mean(now.map(x => F.rf[k][x.i])), Math.sqrt(mean(now.map(x => F.mm[k][x.i])))] };

@@ -2,7 +2,7 @@
 
 Wetterprognose für die FIS-Skirennen an der Corviglia, St. Moritz (18. bis 20. Dezember 2026), als Webseite und als PDF.
 
-Online: https://wetterprognose-skiweltcup-stmoritz.netlify.app
+Online: http://weltcupwetter.miozzari.gr
 
 ## Aufbau
 
@@ -10,8 +10,7 @@ Online: https://wetterprognose-skiweltcup-stmoritz.netlify.app
 |---|---|
 | `werkzeug/` | Daten abrufen, Prognose rechnen, Webseite und PDF gestalten |
 | `daten/` | Messwerte früherer Winter, Angaben der Wetterdienste, Renntage, letzter Stand |
-| `server/` | Netlify-Server mit «Aktualisieren» und Niederschlagsradar |
-| `hoststar/` | Fassung für Hoststar: gewöhnlicher Webspace mit PHP, kein Node nötig |
+| `hoststar/` | Webseite mit «Aktualisieren» und Niederschlagsradar für Hoststar: gewöhnlicher Webspace mit PHP, kein Node nötig |
 | `webseite/` | fertige Seite und fertiges PDF |
 
 ## Befehle
@@ -19,8 +18,6 @@ Online: https://wetterprognose-skiweltcup-stmoritz.netlify.app
 Benötigt Node.js und für das PDF Microsoft Edge. Weitere Pakete sind nicht nötig.
 
 - `node werkzeug/aktualisieren.mjs`: neue Daten abrufen, Seite und PDF erzeugen
-- `node server/packen.mjs`: Dateien für den Server bereitlegen, vor jeder Veröffentlichung auf Netlify
-
 - `node hoststar/packen.mjs`: fertige Webseite für den FTP-Upload nach `hoststar/upload/` legen (mit `--frisch` samt neuen Daten)
 
 ## Auf Hoststar veröffentlichen

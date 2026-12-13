@@ -31,6 +31,6 @@ const { bauen } = await import(pathToFileURL(decodeURI(new URL('bauen.js', R).pa
 fs.writeFileSync(new URL('index.html', Z), bauen(D.alt, D, 'rechner/app.js?v=' + v));
 fs.rmSync(new URL('package.json', R));
 for (const f of ['quelle.php', 'srf-zertifikat.pem']) fs.copyFileSync(new URL(f, H), new URL(f, Z));
-fs.cpSync(new URL('server/public/', W), Z, { recursive: true });
+fs.cpSync(new URL('bilder/', H), Z, { recursive: true });
 if (!fs.existsSync(new URL('akira.woff2', Z))) console.log('Hinweis: Schrift Akira fehlt hier, die Titel erscheinen in Archivo, falls sie nicht schon auf dem Server liegt.');
 console.log(`hoststar/upload/ bereit, Stand ${D.alt.heute} ${D.alt.uhr}, Fassung ${v}.`);
