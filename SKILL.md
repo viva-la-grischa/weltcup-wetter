@@ -44,4 +44,4 @@ Foto `server/public/titelbild.webp`, darauf `logo-weiss.webp` und (nur am Comput
 https://github.com/viva-la-grischa/weltcup-wetter. Netlify ist nicht damit verbunden: Veröffentlichen und Hochladen sind zwei getrennte Schritte.
 
 ## Schrift Akira
-Der Haupttitel (H1) nutzt Akira Super Bold aus dem CI-Ordner: `server/public/akira.woff2`, nur die nötigen Zeichen. Gekaufte Schrift, deshalb in `.gitignore`. Auf claude.ai zusammen mit den Bildern veröffentlichen. Fehlt die Datei, erscheint Archivo.
+Alle Titel der Webseite nutzen Akira Super Bold aus dem CI-Ordner: `server/public/akira.woff2`, kleine Titel (H3) Akira Bold (`akira-bold.woff2`), nur die nötigen Zeichen. Gekaufte Schrift, deshalb in `.gitignore`. Auf claude.ai zusammen mit den Bildern veröffentlichen. Fehlt die Datei, erscheint Archivo.
