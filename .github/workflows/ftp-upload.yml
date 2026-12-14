@@ -31,6 +31,9 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Webseite bauen
+        env:
+          # metweb.ch (SRF Meteo) liefert sein Zwischenzertifikat nicht mit
+          NODE_EXTRA_CA_CERTS: hoststar/srf-zertifikat.pem
         run: node hoststar/packen.mjs --frisch
       - name: Hochladen
         run: |
