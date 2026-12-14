@@ -5,7 +5,7 @@ const bild = id => 'quelle.php?q=piste&amp;v=' + id;
 
 export const PISTE_CSS = `
 #pisten{scroll-margin-top:16px}.pg{margin-top:14px}.pg .rk{max-width:none;grid-template-columns:repeat(3,1fr)}.pg .rk button{padding:0 4px}.pb{margin-top:12px;overflow-x:auto;overscroll-behavior-x:contain;background:#fff}.pb img{display:block;width:100%;min-width:700px;height:auto;transition:opacity .15s}.pb.laedt img{opacity:.35}.pg .rn{margin-top:10px}.pg button:focus-visible,.pb:focus-visible{outline:2px solid var(--balken);outline-offset:2px}
-@media(min-width:760px){.pg .rk{grid-template-columns:repeat(6,1fr)}.pg{max-width:884px;margin-top:20px}.pb img{min-width:0}.pg .wisch{display:none}}`;
+@media(min-width:760px){.pg .rk{grid-template-columns:repeat(6,1fr)}.pg{margin-top:20px}.pb img{min-width:0}.pg .wisch{display:none}}`;
 
 export const pisteHtml = server => server ? `<h3 id="pisten">Pistenprognosen</h3><div class="pg"><div class="rk" role="group" aria-label="Ort wählen">${ORTE.map(([id, n], i) => `<button type="button" data-o="${id}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
 <div class="pb" tabindex="0" role="region" aria-label="Grafik der Pistenprognose"><img src="${bild(ORTE[0][0])}" loading="lazy" width="884" height="952" alt="Pistenprognose für ${ORTE[0][1]}: Wetter, Temperatur, Feuchte, Wind, Niederschlag und Schnee für die nächsten Tage"></div>
