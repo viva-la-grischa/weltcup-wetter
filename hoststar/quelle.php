@@ -16,6 +16,7 @@ $ms = 'https://www.meteoschweiz.admin.ch/product/output/versioned/localforecast/
 $srf = 'https://skiworldcup-stmoritz.metweb.ch/';
 $q = isset($_GET['q']) && is_string($_GET['q']) ? $_GET['q'] : '';
 $v = isset($_GET['v']) && is_string($_GET['v']) ? $_GET['v'] : '';
+if ($q === 'piste' && !in_array($v, ['417309208', '417309596', '417308596', '417308790', '4105211', '4105190'], true)) ende(400, 'Ort ungueltig');
 if ($q === 'ms-reihe' && !preg_match('/\Aversion__\d{8}_\d{4}\z/', $v)) ende(400, 'Version ungueltig');
 $quellen = [
     'ms-version'  => $ms . 'versions.json',
@@ -23,6 +24,7 @@ $quellen = [
     'wetteralarm' => 'https://my.wetteralarm.ch/v8/pois/140182.json',
     'stationen'   => $srf . 'venues/proxy.php?ids=600068,600069,600070,600071,6791,6797,6779,6792',
     'text'        => $srf . 'data/wetter.html',
+    'piste'       => $srf . 'data/punkt_' . $v . '.jpg',
 ];
 if (!isset($quellen[$q])) ende(404, 'Quelle unbekannt');
 
@@ -52,6 +54,13 @@ if ($t === null) {
     if (!is_string($t)) $t = holen($quellen[$q]);
     if (!is_string($t) || $t === '' || strlen($t) > 4000000) ende(502, 'Quelle nicht erreichbar');
     @file_put_contents($datei, $kopf . $t, LOCK_EX);
+}
+if ($q === 'piste') {
+    if (strncmp($t, "\xFF\xD8\xFF", 3) !== 0) ende(502, 'Kein Bild');
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: public, max-age=300');
+    echo $t;
+    exit;
 }
 // Der Text von SRF geht nie als HTML hinaus
 header('Content-Type: ' . ($q === 'text' ? 'text/plain' : 'application/json') . '; charset=utf-8');

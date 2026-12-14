@@ -58,3 +58,6 @@ Der Text steht in einem Dropdown (`<details class="pt-k">`, anfangs zu). Der But
 `node hoststar/packen.mjs` stellt nach `aktualisieren.mjs` die fertige Seite in `hoststar/upload/` zusammen. Hoststar hat nur PHP, kein Node: `hoststar/app.mjs` rechnet deshalb im Browser mit denselben Dateien aus `werkzeug/` (als `rechner/*.js` mit Versionsnummer). `quelle.php` holt nur die fest hinterlegten Adressen von MeteoSchweiz, Wetter-Alarm und SRF Meteo, weil diese keine Abrufe aus dem Browser erlauben; Open-Meteo fragt der Browser direkt ab. `srf-zertifikat.pem`: metweb.ch liefert sein Zwischenzertifikat nicht mit (gültig bis 02.11.2027).
 Beim Öffnen frischt sich die Seite auf, wenn der Stand älter als 30 Minuten ist. Der Stand bleibt im Browser gespeichert. `werkzeug/` darf ausser in `aktualisieren.mjs` keine Node-Module einbinden.
 GitHub lädt bei jedem Push per SFTP hoch, sobald die vier Secrets gesetzt sind (gleicher Ablauf wie beim Repository weltcup-strecke).
+
+## Pistenprognosen
+`werkzeug/piste.mjs`: Grafiken von SRF Meteo (`data/punkt_<Nummer>.jpg`) mit sechs Reitern unter «Aktuell bei SRF Meteo», nur auf Hoststar. `quelle.php?q=piste&v=<Nummer>` holt sie und lässt nur die sechs hinterlegten Nummern zu. Neue Orte an beiden Stellen eintragen. claude.ai sperrt fremde Adressen, dort führt der Knopf «Pistenprognosen» zu Hoststar.

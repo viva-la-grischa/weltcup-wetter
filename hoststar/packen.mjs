@@ -17,7 +17,7 @@ if (process.argv.includes('--frisch')) try {
 } catch (e) { console.log(`Hinweis: Keine neuen Daten (${e.message}), der letzte Stand bleibt. Die Seite frischt sich beim Öffnen selbst auf.`); }
 
 const dateien = new Map();
-for (const f of ['umweg', 'abrufen', 'rechnen', 'laden', 'live', 'srftext', 'dienste', 'radar', 'teile', 'schrift', 'gestaltung', 'seite', 'pdf', 'fenster']) dateien.set(f, fs.readFileSync(new URL(`werkzeug/${f}.mjs`, W), 'utf8'));
+for (const f of ['umweg', 'abrufen', 'rechnen', 'laden', 'live', 'srftext', 'dienste', 'radar', 'piste', 'teile', 'schrift', 'gestaltung', 'seite', 'pdf', 'fenster']) dateien.set(f, fs.readFileSync(new URL(`werkzeug/${f}.mjs`, W), 'utf8'));
 for (const f of ['app', 'bauen']) dateien.set(f, fs.readFileSync(new URL(f + '.mjs', H), 'utf8'));
 dateien.set('daten', 'export default ' + JSON.stringify(D) + ';');
 const stunden = fs.readFileSync(new URL('daten/stunden.bin.gz', W));
