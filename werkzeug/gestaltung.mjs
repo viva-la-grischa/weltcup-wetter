@@ -21,7 +21,6 @@ main>section,main>section:first-child{padding-block:20px;border-top:0}
 html{scroll-padding-top:50px}#radar{scroll-margin-top:16px}@media(min-width:760px){html{scroll-padding-top:54px}}
 nav{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--rahmen)}nav a{color:var(--leise);font-weight:500}nav a[aria-current]{color:var(--titel);background:light-dark(#f1f4fb,#16284c);font-weight:600}nav a+a::before,nav .w>a:first-of-type::after,nav .w>a:last-of-type::after{background:var(--rahmen)!important}nav .i{height:2px;background:var(--titel)}nav a:focus-visible{outline-color:var(--titel)}
 @media(hover:hover){nav a:hover{color:var(--titel);background:light-dark(#f7f9fd,#12213f)}nav a[aria-current]:hover{background:light-dark(#f1f4fb,#16284c)}}
-@media(max-width:759px){nav a{white-space:normal;text-align:center;line-height:1.25}nav a[href="#uebersicht"]{width:min-content}}@media(min-width:760px) and (max-width:1080px){nav a{flex:1 1 auto!important;padding-inline:8px}}
 /* Weiss mit Rahmen: Übersicht, Modelle, Wetterdienste */
 #uebersicht .sk,#modelle .sk{border:1px solid var(--rahmen);border-bottom:0}#uebersicht .sb,#modelle .sb{border:1px solid var(--rahmen)}
 /* Dunkelblau: Livewetter */
