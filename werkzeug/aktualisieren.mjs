@@ -48,5 +48,5 @@ fs.writeFileSync(P('daten', 'letzte.json'), JSON.stringify(X));
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* Edge hält das Profil manchmal noch kurz offen */ }
 
 console.log(`Stand ${X.heute} ${X.uhr}`);
-for (const r of X.rennen) console.log(`${r.name}: Böe ${Math.round(r.boee.mittel)} km/h, ${Math.round(r.temp.mittel)} °C, Neuschnee bis 07 Uhr ${Math.round(r.neuschnee.prognose)} cm, Rennfenster ${r.schnee.mittel.toFixed(1)} cm, 07–24 Uhr ${r.schneeTag.prognose?.toFixed(1)} cm (Faktor ${r.schneeTag.faktor?.toFixed(2)}), Nebel ${r.sicht.mittel} %`);
+for (const r of X.rennen) console.log(`${r.name}: Böe ${Math.round(r.boee.mittel)} km/h, ${Math.round(r.temp.mittel)} °C, Neuschnee bis 07 Uhr ${r.neuschnee.prognose.toFixed(1)} cm, Rennfenster ${r.schnee.mittel.toFixed(1)} cm, 07–24 Uhr ${r.schneeTag.prognose?.toFixed(1)} cm (Faktor ${r.schneeTag.faktor?.toFixed(2)}), Nebel ${r.sicht.mittel} %`);
 console.log(`Wetterdienste abgelesen am ${X.dienste.abgelesen}, MeteoSchweiz ${X.dienste.meteoschweiz}, Wetter-Alarm ${X.dienste.wetteralarm}`);

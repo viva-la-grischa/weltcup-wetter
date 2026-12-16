@@ -83,7 +83,7 @@ function neuschnee(H, lead, cur) {
 
 // Faktor Messung zu Modell beim Neuschnee (Valetta, Tage mit mindestens 1 cm im Modell), wie bei neuschnee
 function schneeFaktor(H, lead) {
-  const R = H.tage.map((d, i) => { const f = H.fc[lead][2600].hn[i].filter(x => x != null); return { f: f.length >= 3 ? mean(f) * .7 : null, o: H.hn[i] }; }).filter(r => r.f != null && r.o != null && r.f >= 1);
+  const R = H.tage.map((d, i) => { const f = H.fc[lead][2600].hn[i].filter(x => x != null); return { f: f.length >= 3 ? mean(f) : null, o: H.hn[i] }; }).filter(r => r.f != null && r.o != null && r.f >= 1);
   return R.length >= 20 ? sum(R.map(r => r.o)) / sum(R.map(r => r.f)) : null;
 }
 
@@ -139,7 +139,7 @@ function stundenwerte(ens, det, d) {
 }
 
 const hh = h => String(h).padStart(2, '0');
-function stunden(E, D, renntage) {
+function stunden(E, D, renntage, kf) {
   const rennen = renntage.map(r => r.datum), tag = d => renntage.find(r => r.datum == d), schluss = d => (renntage.find(r => r.datum >= d) ?? renntage.at(-1)).bis;
   const T = [tagPlus(rennen[0], -1)]; for (let d = rennen[0]; d <= rennen.at(-1); d = tagPlus(d, 1)) T.push(d);
   const lauf = { mittel: null, h2600: null, h2000: null };
@@ -147,7 +147,7 @@ function stunden(E, D, renntage) {
   const out = T.map(d => {
     const a = stundenwerte(E[2600], D[2600], d), b = stundenwerte(E[2000], D[2000], d);
     const mm = r => Object.keys(r).length ? mean(Object.values(r)) : null;
-    const h2600 = a.map(mm), h2000 = b.map(mm), mittel = h2600.map((x, i) => x == null || h2000[i] == null ? null : (x + h2000[i]) / 2);
+    const h2600 = a.map(mm), h2000 = b.map(mm), k = kf(d), mittel = h2600.map(x => x == null ? null : x * k);
     const summe = {};
     for (const [k, v] of Object.entries({ mittel, h2600, h2000 })) summe[k] = v.map((x, h) => {
       if (h ? h == schluss(d) : schluss(tagPlus(d, -1)) == 24) lauf[k] = null;
@@ -156,7 +156,7 @@ function stunden(E, D, renntage) {
       return lauf[k] += x;
     });
     for (const m of NAMEN) a.forEach((r, h) => { if (!erst[m] && r[m] != null && b[h][m] != null && (r[m] + b[h][m]) / 2 >= .1) erst[m] = [d, h]; });
-    return { datum: d, name: wochentag(d), rennen: rennen.includes(d), von: tag(d)?.von, bis: tag(d)?.bis, mittel, h2600, h2000, summe };
+    return { datum: d, name: wochentag(d), faktor: k, rennen: rennen.includes(d), von: tag(d)?.von, bis: tag(d)?.bis, mittel, h2600, h2000, summe };
   });
   let vorher = false;
   for (const t of out) {
@@ -209,13 +209,22 @@ export function rechnen({ ens, det, historien, rennen, heute }) {
       boee: { mittel: mit(boee, 'prognose'), modell: mit(boee, 'modell'), st: boee }, temp: { mittel: mit(temp, 'prognose'), modell: mit(temp, 'modell'), st: temp },
       neuschnee: neuschnee(H, l, jeModell(ens[2600], det[2600], 'schnee', 'hn', rt)),
       schnee: { h2600: M.rennen.h2600.mittel, h2000: M.rennen.h2000.mittel, mittel: M.rennen.mittel },
-      schneeTag: (f => ({ prognose: f && M.rest.h2600.mittel != null ? M.rest.h2600.mittel * f : null, faktor: f, h2600: M.rest.h2600.mittel, h2000: M.rest.h2000.mittel }))(schneeFaktor(H, l)),
+      schneeTag: { h2600: M.rest.h2600.mittel, h2000: M.rest.h2000.mittel },
       sicht: { mittelRoh: mit(si, 'roh'), mittel: Math.round(mit(si, 'roh') / 5) * 5, st: si }, wolken: jeModell(ens[2600], det[2600], 'wolken', 'rennen', rt).mittel, modelle: M, sichtweite: vis,
     };
   });
+  // Alle Schneezahlen aus denselben Stundenwerten (Modelle 2600 m, mit der Valetta abgeglichen), damit sie sich zusammenzählen
+  const kf = d => { const i = Math.max(0, rennen.findIndex(x => x.datum >= d)), l = Math.max(0, Math.min(7, Math.round((Date.parse(d) - Date.parse(heute)) / 864e5))); return schneeFaktor(historien[i], l) ?? 1; };
+  const S = stunden(ens, det, rennen, kf), tg = d => S.tage.find(t => t.datum == d);
+  const sm = (t, a, b) => { const v = t?.mittel.slice(a, b).filter(x => x != null) ?? []; return v.length ? sum(v) : null; };
+  for (const r of R) {
+    const t = tg(r.datum), v = tg(tagPlus(r.datum, -1)), a = sm(v, 7, 24), b = sm(t, 0, 7);
+    r.schnee.mittel = sm(t, r.von, r.bis);
+    Object.assign(r.schneeTag, { prognose: sm(t, 7, 24), faktor: t.faktor });
+    r.neuschnee.prognose = a == null && b == null ? null : (a ?? 0) + (b ?? 0);
+  }
   const fehlt = R.filter(r => [r.boee.mittel, r.temp.mittel, r.neuschnee.prognose, r.schnee.mittel, r.sicht.mittel, ...Object.values(r.boee.st), ...Object.values(r.temp.st)].some(v => v == null || Number.isNaN(v)));
   if (fehlt.length) throw Object.assign(new Error(`Für ${fehlt.map(r => `${r.name}, ${r.datum.split('-').reverse().join('.')}`).join(' und ')} liefern die Wettermodelle noch keine vollständigen Daten.`), { unvollstaendig: true });
-  const S = stunden(ens, det, rennen);
   const zeigen = S.tage.filter((t, i) => !i || t.rennen), erster = S.tage.find(t => t.beginn != null)?.datum;
   return { heute, rennen: R, stunden: { ...S, tage: zeigen, erster }, klimaNebel: klima, texte: texte(R, S, klima) };
 }

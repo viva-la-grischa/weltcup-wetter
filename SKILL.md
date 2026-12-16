@@ -62,5 +62,5 @@ GitHub lädt bei jedem Push per SFTP hoch, sobald die vier Secrets gesetzt sind 
 ## Pistenprognosen
 `werkzeug/piste.mjs`: Grafiken von SRF Meteo (`data/punkt_<Nummer>.jpg`) mit sechs Reitern unter «Aktuell bei SRF Meteo», nur auf Hoststar. `quelle.php?q=piste&v=<Nummer>` holt sie und lässt nur die sechs hinterlegten Nummern zu. Neue Orte an beiden Stellen eintragen. claude.ai sperrt fremde Adressen, dort führt der Knopf «Pistenprognosen» zu Hoststar.
 
-## Neuschnee am Renntag
-Zeile «Neuschnee am Renntag» (07–24 Uhr, rund 2500 m): Modellschnee auf 2600 m, mal dem Verhältnis von Messung zu Modell an der Valetta bei gleichem Vorlauf (`schneeFaktor` in `werkzeug/rechnen.mjs`, zurzeit rund 1,7 bis 1,9). Grund: Open-Meteo rechnet deutlich weniger Schnee, als gemessen wird. «Neuschnee bis 07 Uhr» ist schon so abgeglichen.
+## Schnee
+Alle Schneezahlen kommen aus denselben Stundenwerten: Durchschnitt der Modelle auf 2600 m mal `schneeFaktor` (Messung Valetta zu Modell bei gleichem Vorlauf, zurzeit rund 1,2 bis 1,4; `werkzeug/rechnen.mjs`). «Neuschnee bis 07 Uhr» = 07 Uhr Vortag bis 07 Uhr, «im Rennfenster» = Rennfenster, «am Renntag» = 07–24 Uhr. Die Stunden unter «Schneefall pro Stunde» ergeben zusammengezählt genau diese Werte. Nur die Wahrscheinlichkeiten für mindestens 5 und 10 cm kommen aus ähnlichen früheren Tagen.
