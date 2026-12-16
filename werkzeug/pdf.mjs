@@ -20,9 +20,10 @@ export function pdfHtml(X, kopf, css) {
     row('Temperatur', `${FK}, Mittel der Stationen<br>Fett: Bereich an 8 von 10 Tagen`, r => big(z(r.temp.mittel), '°C', st(r.temp, '°'))) +
     row('Neuschnee bis 07 Uhr', '24 Stunden, rund 2500 m', r => big(z(r.neuschnee.prognose), 'cm', `<span>mindestens 5 cm: <b>${r.neuschnee.p5} %</b></span><span>mindestens 10 cm: <b>${r.neuschnee.p10} %</b></span>`)) +
     row('Neuschnee im Rennfenster', `${FK}, Mittel aus 2600 und 2000 m`, r => big(z1(r.schnee.mittel), 'cm', `<span>2600 m: <b>${z1(r.schnee.h2600)}</b></span><span>2000 m: <b>${z1(r.schnee.h2000)}</b></span>`)) +
+    row('Neuschnee am Renntag', '07–24 Uhr, rund 2500 m', r => big(z(r.schneeTag?.prognose), 'cm', `<span>Modelle 2600 m: <b>${z1(r.schneeTag?.h2600)}</b></span><span>Modelle 2000 m: <b>${z1(r.schneeTag?.h2000)}</b></span>`)) +
     row('Sicht', `${FK}, Zeit mit Nebel auf der Piste`, r => big(z(r.sicht.mittel), '% der Zeit Nebel', ST.map(s => `<span><i style="background:${SF[s.id]}"></i>${s.name} <b>${z(r.sicht.st[s.id]?.prognose)}</b></span>`).join(''))) + '</table>' +
     cols([['Wind', T.wind], ['Schnee', T.schnee], ['Temperatur', T.temperatur], ['Sicht', T.sicht]]) +
-    foot(`Neuschnee bis 07 Uhr: Durchschnitt der Messungen an der SLF-Station Valetta bei ähnlichen früheren Prognosen (${R.map(r => `${r.nt} ${r.neuschnee.faelle} Fälle`).join(', ')}). Sicht: grobe Schätzung aus der Luftfeuchte der Stationen an ähnlichen früheren Tagen, auf 5 % gerundet. Keine amtliche Prognose.`);
+    foot(`Neuschnee am Renntag: Modellwert auf 2600 m, mit dem Verhältnis von Messung zu Modell an der Valetta hochgerechnet. Neuschnee bis 07 Uhr: Durchschnitt der Messungen an der SLF-Station Valetta bei ähnlichen früheren Prognosen (${R.map(r => `${r.nt} ${r.neuschnee.faelle} Fälle`).join(', ')}). Sicht: grobe Schätzung aus der Luftfeuchte der Stationen an ähnlichen früheren Tagen, auf 5 % gerundet. Keine amtliche Prognose.`);
 
   // Seite 2: Schneefall pro Stunde
   const mx = Math.max(1, Math.ceil(Math.max(...X.stunden.tage.flatMap(t => t.mittel.filter(v => v != null)))));

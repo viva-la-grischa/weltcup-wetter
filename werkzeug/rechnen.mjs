@@ -17,6 +17,7 @@ const FENSTER = {
   rennen: r => [ende(r.datum, r.von), ende(r.datum, r.bis)],
   tag: ({ datum: d }) => [tagPlus(d, -1) + 'T23:59', d + 'T23:00'],
   hn: ({ datum: d }) => [tagPlus(d, -1) + 'T07:00', d + 'T07:00'],
+  rest: ({ datum: d }) => [d + 'T07:00', tagPlus(d, 1) + 'T00:00'],
 };
 const ART = { schnee: ['snowfall', sum], boee: ['wind_gusts_10m', a => Math.max(...a)], temp: ['temperature_2m', mean], wolken: ['cloud_cover', mean] };
 const sort = a => a.slice().sort((x, y) => x - y);
@@ -78,6 +79,12 @@ function neuschnee(H, lead, cur) {
   if (S.length < 10) S = R.slice().sort((a, b) => Math.abs(a.f - cur.mittel) - Math.abs(b.f - cur.mittel)).slice(0, 25);
   const o = sort(S.map(r => r.o)), q = p => o[Math.round(p * (o.length - 1))], P = z => Math.round(o.filter(x => x >= z).length / o.length * 100);
   return { modell: cur.mittel, modelle: cur.n, prognose: mean(o), median: q(.5), q25: q(.25), q75: q(.75), p5: P(5), p10: P(10), faelle: o.length };
+}
+
+// Faktor Messung zu Modell beim Neuschnee (Valetta, Tage mit mindestens 1 cm im Modell), wie bei neuschnee
+function schneeFaktor(H, lead) {
+  const R = H.tage.map((d, i) => { const f = H.fc[lead][2600].hn[i].filter(x => x != null); return { f: f.length >= 3 ? mean(f) * .7 : null, o: H.hn[i] }; }).filter(r => r.f != null && r.o != null && r.f >= 1);
+  return R.length >= 20 ? sum(R.map(r => r.o)) / sum(R.map(r => r.f)) : null;
 }
 
 // Sicht: Anteil der Zeit mit gesättigter Luft an den 25 ähnlichsten Tagen
@@ -188,7 +195,7 @@ export function rechnen({ ens, det, historien, rennen, heute }) {
       const x = jeModell(ens[2600], det[2600], a, f, rt), y = jeModell(ens[2000], det[2000], a, f, rt);
       return { h2600: x, h2000: y, mittel: x.mittel == null || y.mittel == null ? null : (x.mittel + y.mittel) / 2 };
     };
-    const M = { nacht: hoch('schnee', 'nacht'), rennen: hoch('schnee', 'rennen'), tag: hoch('schnee', 'tag'), boee: hoch('boee', 'rennen'), temp: hoch('temp', 'rennen') };
+    const M = { rest: hoch('schnee', 'rest'), nacht: hoch('schnee', 'nacht'), rennen: hoch('schnee', 'rennen'), tag: hoch('schnee', 'tag'), boee: hoch('boee', 'rennen'), temp: hoch('temp', 'rennen') };
     const f1 = feuchte(det[2600], 2600, rt), f2 = feuchte(det[2600], 2000, rt);
     M.feuchte = { h2600: f1, h2000: f2, mittel: f1.mittel == null ? null : (f1.mittel + f2.mittel) / 2 };
     const st = fn => { const o = Object.fromEntries(STATIONEN.map(s => [s.id, fn(s)])); return o; }, mit = (o, k) => mean(Object.values(o).filter(Boolean).map(x => x[k]));
@@ -202,6 +209,7 @@ export function rechnen({ ens, det, historien, rennen, heute }) {
       boee: { mittel: mit(boee, 'prognose'), modell: mit(boee, 'modell'), st: boee }, temp: { mittel: mit(temp, 'prognose'), modell: mit(temp, 'modell'), st: temp },
       neuschnee: neuschnee(H, l, jeModell(ens[2600], det[2600], 'schnee', 'hn', rt)),
       schnee: { h2600: M.rennen.h2600.mittel, h2000: M.rennen.h2000.mittel, mittel: M.rennen.mittel },
+      schneeTag: (f => ({ prognose: f && M.rest.h2600.mittel != null ? M.rest.h2600.mittel * f : null, faktor: f, h2600: M.rest.h2600.mittel, h2000: M.rest.h2000.mittel }))(schneeFaktor(H, l)),
       sicht: { mittelRoh: mit(si, 'roh'), mittel: Math.round(mit(si, 'roh') / 5) * 5, st: si }, wolken: jeModell(ens[2600], det[2600], 'wolken', 'rennen', rt).mittel, modelle: M, sichtweite: vis,
     };
   });
