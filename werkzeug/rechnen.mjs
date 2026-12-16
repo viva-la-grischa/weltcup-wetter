@@ -222,6 +222,8 @@ export function rechnen({ ens, det, historien, rennen, heute }) {
     r.schnee.mittel = sm(t, r.von, r.bis);
     Object.assign(r.schneeTag, { prognose: sm(t, 7, 24), faktor: t.faktor });
     r.neuschnee.prognose = a == null && b == null ? null : (a ?? 0) + (b ?? 0);
+    const n1 = sm(v, 18, 24), n2 = b;
+    r.schneePrognose = { tag: sm(t, 0, 24), nacht: n1 == null && n2 == null ? null : (n1 ?? 0) + (n2 ?? 0), rennen: r.schnee.mittel };
   }
   const fehlt = R.filter(r => [r.boee.mittel, r.temp.mittel, r.neuschnee.prognose, r.schnee.mittel, r.sicht.mittel, ...Object.values(r.boee.st), ...Object.values(r.temp.st)].some(v => v == null || Number.isNaN(v)));
   if (fehlt.length) throw Object.assign(new Error(`Für ${fehlt.map(r => `${r.name}, ${r.datum.split('-').reverse().join('.')}`).join(' und ')} liefern die Wettermodelle noch keine vollständigen Daten.`), { unvollstaendig: true });
