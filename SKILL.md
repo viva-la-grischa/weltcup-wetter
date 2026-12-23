@@ -38,7 +38,7 @@ Beide nennen nur mm. `schneeCm` in `werkzeug/laden.mjs` rechnet um: 1 mm = rund 
 `werkzeug/gestaltung.mjs`, angelehnt an skiweltcup-stmoritz.ch: feine Rahmen, eckige Kästen, breite Titel in Grossbuchstaben. Übersicht und Modelle weiss mit Rahmen, Livewetter dunkelblau, Schneefall und Berechnung hellblau mit weissem Kasten, Wetterdienste mit gelbem Titel. Die Titelschrift ist Archivo (freie Lizenz OFL, `werkzeug/schrift.mjs`, nur lateinische Buchstaben, Ziffern und wenige Zeichen), weil die Schrift der Weltcup-Seite nicht übernommen werden darf.
 
 ## Titelbild
-Foto `hoststar/bilder/titelbild.webp`, darauf `logo-weiss.svg`, `partner-weiss.svg` (nur am Computer) und die Links `adresse-web.svg` und `adresse-mail.svg`, alle als Vektoren aus `briefbogen_kopf.pdf` (MarKom, _CI CD/Vorlagen). `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
+Foto `hoststar/bilder/titelbild.webp`, darauf `logo-weiss.svg`, die sechs verlinkten Partnerlogos `partner-*.svg` (nur am Computer) und die Links `adresse-web.svg` und `adresse-mail.svg`, alle als Vektoren aus `briefbogen_kopf.pdf` (MarKom, _CI CD/Vorlagen). `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
 
 ## GitHub
 https://github.com/viva-la-grischa/weltcup-wetter. Jeder Push auf `main` lädt die Webseite zu Hoststar hoch. claude.ai wird getrennt veröffentlicht.

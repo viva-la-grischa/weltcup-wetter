@@ -42,7 +42,7 @@ execFileSync(browser, ['--headless', '--disable-gpu', `--user-data-dir=${path.jo
 const seiten = (fs.readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page\b/g) || []).length;
 if (seiten != 5) throw new Error(`Das PDF hat ${seiten} statt 5 Seiten.`);
 fs.copyFileSync(pdf, path.join(web, 'prognose.pdf'));
-for (const b of ['titelbild.webp', 'logo-weiss.svg', 'partner-weiss.svg', 'adresse-web.svg', 'adresse-mail.svg', 'akira.woff2', 'akira-bold.woff2']) if (fs.existsSync(P('hoststar', 'bilder', b))) fs.copyFileSync(P('hoststar', 'bilder', b), path.join(web, b));
+for (const b of ['titelbild.webp', 'logo-weiss.svg', 'partner-stmoritz.svg', 'partner-engadin.svg', 'partner-mountains.svg', 'partner-corvatsch.svg', 'partner-graubuenden.svg', 'partner-club5.svg', 'adresse-web.svg', 'adresse-mail.svg', 'akira.woff2', 'akira-bold.woff2']) if (fs.existsSync(P('hoststar', 'bilder', b))) fs.copyFileSync(P('hoststar', 'bilder', b), path.join(web, b));
 fs.writeFileSync(path.join(web, 'index.html'), seite(X, kopf, { netz }));
 fs.writeFileSync(P('daten', 'letzte.json'), JSON.stringify(X));
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* Edge hält das Profil manchmal noch kurz offen */ }
