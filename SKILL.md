@@ -38,7 +38,7 @@ Beide nennen nur mm. `schneeCm` in `werkzeug/laden.mjs` rechnet um: 1 mm = rund 
 `werkzeug/gestaltung.mjs`, angelehnt an skiweltcup-stmoritz.ch: feine Rahmen, eckige Kästen, breite Titel in Grossbuchstaben. Übersicht und Modelle weiss mit Rahmen, Livewetter dunkelblau, Schneefall und Berechnung hellblau mit weissem Kasten, Wetterdienste mit gelbem Titel. Die Titelschrift ist Archivo (freie Lizenz OFL, `werkzeug/schrift.mjs`, nur lateinische Buchstaben, Ziffern und wenige Zeichen), weil die Schrift der Weltcup-Seite nicht übernommen werden darf.
 
 ## Titelbild
-Foto `hoststar/bilder/titelbild.webp`, darauf `logo-weiss.webp` und (nur am Computer) `partner-weiss.webp`. `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
+Foto `hoststar/bilder/titelbild.webp`, darauf `logo-weiss.svg` und (nur am Computer) `partner-weiss.svg`, beide als Vektoren aus `briefbogen_kopf.pdf` (MarKom, _CI CD/Vorlagen). `aktualisieren.mjs` kopiert die drei Bilder nach `webseite/`. Auf claude.ai müssen sie zusammen mit `index.html` und `prognose.pdf` veröffentlicht werden. Das PDF behält den bisherigen Balken (`daten/kopf.webp`).
 
 ## GitHub
 https://github.com/viva-la-grischa/weltcup-wetter. Jeder Push auf `main` lädt die Webseite zu Hoststar hoch. claude.ai wird getrennt veröffentlicht.
@@ -64,3 +64,6 @@ GitHub lädt bei jedem Push per SFTP hoch, sobald die vier Secrets gesetzt sind 
 
 ## Schnee
 Alle Schneezahlen kommen aus denselben Stundenwerten: Durchschnitt der Modelle auf 2600 m mal `schneeFaktor` (Messung Valetta zu Modell bei gleichem Vorlauf, zurzeit rund 1,2 bis 1,4; `werkzeug/rechnen.mjs`). «Neuschnee bis 07 Uhr» = 07 Uhr Vortag bis 07 Uhr, «im Rennfenster» = Rennfenster, «am Renntag» = 07–24 Uhr. Die Stunden unter «Schneefall pro Stunde» ergeben zusammengezählt genau diese Werte. Nur die Wahrscheinlichkeiten für mindestens 5 und 10 cm kommen aus ähnlichen früheren Tagen.
+
+## Nach den Renntagen
+`packen.mjs --frisch` rechnet nach dem letzten Renntag nicht neu, sondern übernimmt den Stand, der online ist. So ändern spätere Uploads nur das Aussehen und nie die letzte Prognose.

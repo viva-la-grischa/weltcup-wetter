@@ -10,7 +10,15 @@ fs.rmSync(Z, { recursive: true, force: true }); fs.mkdirSync(R, { recursive: tru
 
 const { normal } = await import('../werkzeug/fenster.mjs');
 const rennen = J('einstellungen.json').rennen, D = { historie: J('historie.json'), dienste: J('dienste.json'), rennen, alt: J('letzte.json'), css: fs.readFileSync(new URL('werkzeug/pdf.css', W), 'utf8'), kopf: 'data:image/webp;base64,' + fs.readFileSync(new URL('daten/kopf.webp', W)).toString('base64') };
-if (process.argv.includes('--frisch')) try {
+const heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+if (process.argv.includes('--frisch') && heute > normal(rennen).at(-1).datum) {
+  // Nach den Renntagen nicht neu rechnen: den Stand übernehmen, der online ist. Geht das nicht, bricht der Bau ab und nichts wird überschrieben.
+  const a = await fetch(J('einstellungen.json').netz + 'rechner/daten.js?t=' + Date.now());
+  if (!a.ok) throw new Error(`Der Stand auf der Webseite ist nicht lesbar (${a.status}).`);
+  const alt = JSON.parse((await a.text()).replace(/^export default /, '').replace(/;\s*$/, '')).alt;
+  if (alt.rennen.at(-1).datum == normal(rennen).at(-1).datum) D.alt = alt;
+  console.log('Die Renntage sind vorbei, der letzte Stand bleibt.');
+} else if (process.argv.includes('--frisch')) try {
   const { abrufen } = await import('../werkzeug/abrufen.mjs');
   const erg = await abrufen({ ...D, rennen: normal(rennen), stundenwerte: gunzipSync(fs.readFileSync(new URL('daten/stunden.bin.gz', W))) });
   D.alt = erg.X; erg.hinweise.forEach(h => console.log('Hinweis: ' + h));
