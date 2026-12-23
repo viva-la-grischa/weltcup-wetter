@@ -103,7 +103,8 @@ try{const r=await neu(location.search);if(!r.ok)throw 0;const h=await r.text();i
 catch{m.textContent='Die Daten konnten nicht abgerufen werden. Der bisherige Stand bleibt. Bitte später nochmals versuchen.';a.disabled=false;a.lastElementChild.textContent='Aktualisieren'}});${EIN_JS}`;
 
 // Hoststar kennt kein Node: Dort rechnet der Browser selbst, mit den gleichen Dateien aus werkzeug/
-const HOST_JS = r => `window.wetterNeu=async(q,o)=>(await import(new URL('${r}',document.baseURI).href)).neu(q,o);`;
+// Der Server nennt keine Haltbarkeit, Browser behalten die Seite sonst stundenlang: beim Öffnen nachfragen, bei neuer Fassung einmal neu laden
+const HOST_JS = r => `(async()=>{try{const v=/app\\.js\\?v=(\\w+)/.exec(await (await fetch(location.pathname,{cache:'no-cache'})).text())?.[1];if(v&&v!='${r.split('v=')[1]}'&&sessionStorage.getItem('fassung')!=v){sessionStorage.setItem('fassung',v);location.reload()}}catch{}})();window.wetterNeu=async(q,o)=>(await import(new URL('${r}',document.baseURI).href)).neu(q,o);`;
 // Beim Öffnen: Link mit eigenen Renntagen berechnen, sonst auffrischen, wenn der Stand älter als 30 Minuten ist
 const AUTO_JS = `
 (async()=>{const B=document.body.dataset,q=new URLSearchParams(location.search).get('tage')||'',p=n=>new Date(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Zurich'}).replace(' ','T')+'Z')-Date.parse(B.stand+'T'+B.uhr+':00Z');
