@@ -128,8 +128,8 @@ addEventListener('scroll',plan,{passive:true});addEventListener('scrollend',()=>
 menu.addEventListener('click',e=>{const a=e.target.closest('a');if(a){fest=Date.now()+900;aktiv(a);setTimeout(plan,950)}});
 const messen=()=>{gleiten(menu,menu.querySelector('[aria-current]'));for(const t of $('.tabs'))gleiten(t,t.querySelector('[aria-pressed=true]'))};
 messen();lage();new ResizeObserver(messen).observe(document.body);requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('bereit')));
-const tage=Math.round((Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}))-Date.parse(document.body.dataset.stand))/864e5);
-if(tage>0)document.querySelector('.alt').textContent='Diese Prognose ist '+(tage===1?'1 Tag':tage+' Tage')+' alt. Bitte aktualisieren.';
+const jetzt=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),tage=Math.round((Date.parse(jetzt)-Date.parse(document.body.dataset.stand))/864e5),vorbei=jetzt>document.body.dataset.tage.split(',').pop().slice(0,10);
+if(tage>0)document.querySelector('.alt').textContent=vorbei?'Die Renntage sind vorbei. Du siehst die letzte Prognose vom '+document.body.dataset.stand.split('-').reverse().join('.')+'.':'Diese Prognose ist '+(tage===1?'1 Tag':tage+' Tage')+' alt. Bitte aktualisieren.';
 ${LIVE_JS}
 ${TEXT_JS}`;
 const PDF_JS = `
